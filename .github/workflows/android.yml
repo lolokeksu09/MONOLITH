@@ -21,6 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+          cache-read-only: ${{ github.event_name != 'pull_request' && github.ref != 'refs/heads/main' }}
       - name: Install Android SDK platform
         shell: bash
         run: |
@@ -33,7 +34,10 @@ jobs:
       - name: Enforce unmodified native Android app icons
         run: python3 scripts/check_native_icon_fidelity.py
       - name: Unit tests, Android Lint, debug APK
-        run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --build-cache --console=plain :app:assembleDebug
+          gradle --no-daemon --no-build-cache --console=plain :app:testDebugUnitTest :app:lintDebug
       - name: Enforce isolated Preview APK identity
         shell: bash
         run: |
@@ -56,7 +60,7 @@ jobs:
           VERSION_BASE="$(sed -n 's/^monolithVersionName=//p' gradle.properties)"
           test -n "$VERSION_BASE"
           MONOLITH_VERSION_CODE=4 MONOLITH_VERSION_NAME="${VERSION_BASE}-ci" \
-            gradle --no-daemon :app:assembleRelease
+            gradle --no-daemon --no-build-cache :app:assembleRelease
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging \
             app/build/outputs/apk/release/app-release.apk | \
             grep -F "package: name='dev.monolith.launcher'"
