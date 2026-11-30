@@ -118,16 +118,7 @@ internal fun OrbitSettingsScreen(
                 Icon(painterResource(R.drawable.ic_search), contentDescription = null)
             },
             trailingIcon = if (orbitQuery.isEmpty()) null else ({
-                TextButton(
-                    onClick = { onQueryChange("") },
-                    modifier = Modifier.size(48.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(R.string.drawer_clear_search),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                ClearSearchButton(onClear = { onQueryChange("") })
             }),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
