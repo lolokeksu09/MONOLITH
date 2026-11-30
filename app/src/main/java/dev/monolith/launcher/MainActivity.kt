@@ -2,10 +2,7 @@ package dev.monolith.launcher
 
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -29,15 +26,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var model: LauncherViewModel
     private var isDefaultHome by mutableStateOf(false)
     private var homeRequestGeneration by mutableIntStateOf(0)
-    private var receiverRegistered = false
-
-    private val packageReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            AppIconCache.invalidate(intent.data?.schemeSpecificPart)
-            model.refreshApps()
-        }
-    }
-
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -47,6 +35,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         model = ViewModelProvider(this)[LauncherViewModel::class.java]
+        lifecycle.addObserver(PackageChangeObserver(this, AppIconCache::invalidate, model::refreshApps))
 
         setContent {
             val state by model.state.collectAsStateWithLifecycle()
@@ -96,27 +85,6 @@ class MainActivity : ComponentActivity() {
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, R.string.app_info_unavailable, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_PACKAGE_ADDED)
-            addAction(Intent.ACTION_PACKAGE_REMOVED)
-            addAction(Intent.ACTION_PACKAGE_CHANGED)
-            addAction(Intent.ACTION_PACKAGE_REPLACED)
-            addDataScheme("package")
-        }
-        registerReceiver(packageReceiver, filter)
-        receiverRegistered = true
-    }
-
-    override fun onStop() {
-        if (receiverRegistered) {
-            unregisterReceiver(packageReceiver)
-            receiverRegistered = false
-        }
-        super.onStop()
     }
 
     override fun onResume() {
