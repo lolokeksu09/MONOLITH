@@ -48,4 +48,29 @@ class AppSortingTest {
         assertEquals(AppSort.A_Z, parseAppSort("INVALID"))
         assertEquals(AppSort.INSTALLED_NEWEST, parseAppSort("INSTALLED_NEWEST"))
     }
+
+    @Test fun boundedRankingMatchesStableFullSortAcrossModesAndLocales() {
+        val catalog = (0 until 240).map { index ->
+            val names = listOf("Alpha", "альфа", "Бета", "Écho", "echo", "Яндекс")
+            app(names[index % names.size], id = "app-${index % 37}",
+                installed = if (index % 7 == 0) 0L else (index % 11).toLong())
+        }.shuffled(kotlin.random.Random(42))
+        val stats = catalog.associate { it.id to LaunchStats(
+            (it.id.substringAfter("-").toLong() % 5),
+            (it.id.substringAfter("-").toLong() % 9)
+        ) }
+        for (locale in listOf(Locale.ENGLISH, Locale.forLanguageTag("ru-RU"))) {
+            for (sort in AppSort.entries) {
+                val expected = sortApps(catalog, sort, stats, locale)
+                for (limit in listOf(0, 1, 8, 15, 239, 240, 300)) {
+                    assertEquals("$sort / $locale / $limit", expected.take(limit),
+                        topSortedApps(catalog, sort, limit, stats, locale))
+                }
+            }
+        }
+        assertEquals(emptyList<LaunchableApp>(),
+            topSortedApps(emptyList(), AppSort.FREQUENT, 15))
+        assertEquals(emptyList<LaunchableApp>(),
+            topSortedApps(catalog, AppSort.A_Z, -1))
+    }
 }
