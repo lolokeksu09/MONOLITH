@@ -1,20 +1,30 @@
 package dev.monolith.launcher
 
 import android.content.Context
+import android.os.Looper
+import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LauncherCatalogSnapshot
+import dev.monolith.launcher.data.LauncherRepository
+import dev.monolith.launcher.data.LauncherStoredSettings
+import kotlinx.coroutines.CompletableDeferred
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LauncherPreferences
 import dev.monolith.launcher.data.LaunchStatsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.LooperMode
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@LooperMode(LooperMode.Mode.PAUSED)
 class LauncherViewModelTest {
     private val app = LaunchableApp("example.app/Example", "Example", "example.app", "Example")
 
@@ -62,5 +72,105 @@ class LauncherViewModelTest {
         assertEquals(preferences, model.state.value.preferences)
         assertEquals(listOf(app.id), model.state.value.orbitFavorites)
         assertEquals(setOf(app.id), model.state.value.hiddenApps)
+    }
+
+    @Test
+    fun failedLaunchDoesNotChangeHistoryAndSuccessfulLaunchRecordsOnce() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        repository.allowLaunch = false
+        assertFalse(model.launchApp(app))
+        assertTrue(model.state.value.launchStats.isEmpty())
+        assertEquals(0, repository.recordedLaunches)
+
+        repository.allowLaunch = true
+        assertTrue(model.launchApp(app))
+        assertEquals(1, repository.recordedLaunches)
+        assertEquals(LaunchStats(1L, 100L), model.state.value.launchStats[app.id])
+    }
+
+    @Test
+    fun refreshFailureRetainsLastCatalogAndRetryRecovers() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        model.refreshApps()
+        repository.pending.complete(LauncherCatalogSnapshot(listOf(app), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(app), model.state.value.apps)
+        assertFalse(model.state.value.loading)
+
+        repository.pending = CompletableDeferred()
+        model.refreshApps()
+        repository.pending.completeExceptionally(IllegalStateException("catalog unavailable"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(app), model.state.value.apps)
+        assertTrue(model.state.value.loadError)
+        assertFalse(model.state.value.loading)
+
+        repository.pending = CompletableDeferred()
+        model.refreshApps()
+        repository.pending.complete(LauncherCatalogSnapshot(emptyList(), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(model.state.value.apps.isEmpty())
+        assertFalse(model.state.value.loadError)
+        assertFalse(model.state.value.loading)
+    }
+
+    @Test
+    fun pendingRefreshCannotRestoreClearedHistory() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        assertTrue(model.launchApp(app))
+        model.refreshApps()
+        shadowOf(Looper.getMainLooper()).idle()
+        model.clearLaunchHistory()
+        repository.pending.complete(
+            LauncherCatalogSnapshot(listOf(app), mapOf(app.id to LaunchStats(1L, 100L)))
+        )
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(app), model.state.value.apps)
+        assertTrue(model.state.value.launchStats.isEmpty())
+        assertFalse(model.state.value.loading)
+    }
+
+    @Test
+    fun cancelledRefreshCannotReplaceNewerCatalog() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        val old = repository.pending
+        model.refreshApps()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        repository.pending = CompletableDeferred()
+        model.refreshApps()
+        repository.pending.complete(LauncherCatalogSnapshot(listOf(app), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        old.complete(LauncherCatalogSnapshot(emptyList(), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(app), model.state.value.apps)
+        assertFalse(model.state.value.loading)
+        assertFalse(model.state.value.loadError)
+    }
+
+    private class FakeLauncherRepository : LauncherRepository {
+        var pending = CompletableDeferred<LauncherCatalogSnapshot>()
+        var allowLaunch = true
+        var recordedLaunches = 0
+
+        override fun readSettings() =
+            LauncherStoredSettings(LauncherPreferences(), emptySet(), emptyList())
+
+        override suspend fun loadCatalog(): LauncherCatalogSnapshot = pending.await()
+
+        override fun launchApp(app: LaunchableApp): LaunchStats? {
+            if (!allowLaunch) return null
+            recordedLaunches++
+            return LaunchStats(recordedLaunches.toLong(), 100L)
+        }
+
+        override fun writePreferences(value: LauncherPreferences) = Unit
+        override fun writeHiddenApps(ids: Set<String>) = Unit
+        override fun writeOrbitFavorites(ids: List<String>) = Unit
+        override fun clearLaunchHistory() { recordedLaunches = 0 }
     }
 }
