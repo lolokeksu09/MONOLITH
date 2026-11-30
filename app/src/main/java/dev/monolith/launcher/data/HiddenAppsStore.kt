@@ -1,6 +1,7 @@
 package dev.monolith.launcher.data
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 
 /** Hiding changes only the MONOLITH app drawer; it never disables or uninstalls an app. */
@@ -30,6 +31,6 @@ class HiddenAppsStore(context: Context) {
     fun write(ids: Set<String>) {
         val json = JSONArray()
         ids.filter { it.isNotBlank() && it.length <= 512 }.sorted().forEach(json::put)
-        prefs.edit().putString("ids", json.toString()).apply()
+        prefs.edit { putString("ids", json.toString()) }
     }
 }
