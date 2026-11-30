@@ -1,6 +1,7 @@
 package dev.monolith.launcher.data
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 
 const val ORBIT_CAPACITY = 15
@@ -38,6 +39,6 @@ class OrbitFavoritesStore(context: Context) {
     fun write(ids: List<String>) {
         val array = JSONArray()
         normalizeOrbitFavorites(ids).forEach(array::put)
-        prefs.edit().putString("favorite_ids", array.toString()).apply()
+        prefs.edit { putString("favorite_ids", array.toString()) }
     }
 }
