@@ -2,7 +2,7 @@
 
 Native, offline-first AMOLED Android HOME launcher written in Kotlin + Jetpack Compose.
 
-**Latest signed candidate recorded in [device acceptance](docs/DEVICE_ACCEPTANCE.md): [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487)** (2026-11-17; source `2ce4666`). Android API 26–36 · production ID `dev.monolith.launcher`. [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/44033324678) is recorded as passed; physical Lenovo acceptance remains open. Current Gradle version: `0.25.1-beta` (not a release claim). Debug Preview is a separate app.
+**Latest published signed candidate:** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. Android API 26–36 · production ID `dev.monolith.launcher`. Current Gradle version: `0.25.1-beta` (not a new release claim). Debug Preview is a separate app.
 
 **Current work:** [roadmap](docs/ROADMAP.md) — architecture and repository cleanup first, existing bug fixes and device acceptance second, independent Motorola-inspired features third.
 

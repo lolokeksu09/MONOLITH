@@ -1,6 +1,6 @@
 # MONOLITH roadmap
 
-Updated 2026-11-30. **Latest production-signed candidate recorded in [device acceptance](DEVICE_ACCEPTANCE.md): [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487)** (2026-11-17, source `2ce4666`). Current Gradle version: `0.25.1-beta`. This is not a new release announcement; physical acceptance remains open.
+Updated 2026-11-30. **Latest published signed candidate:** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
 
 ## Current implementation plan
 
@@ -37,9 +37,20 @@ Phase 1H removes eight Lint-reported unused string IDs from both English and Rus
 
 ## Phase 1 closeout and Phase 2 stabilization
 
+### Stabilization progress (2026-11-30)
+
+- PRs #63–#70: lifecycle-aware MVVM/StateFlow, repository boundary, navigation, shared UI and source/resource cleanup; existing data and app identity preserved.
+- PRs #71–#76: reset HOME navigation/dialog/search state, reject stale icon cache writes, retain package invalidation during Activity stop/start, resolve Robolectric SDK artifacts through Gradle, disable exit-animation collapse input, and preserve repeated drawer-query result identity.
+- PR #77: bounded stable ranking for Orbit and Editorial.
+- PR #78: coalesce concurrent identical icon render requests without publishing stale generations.
+- PR #79: defer per-frame Orbit reads to layout/graphics layers and preserve interaction thresholds, including reduced motion.
+- PR #79 integrated head `4e8b8bd` passed [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46504616800); merged source `bd37299` has its own [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46505371148). The same main revision was published as [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) after [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed permanent certificate verification. Device timing remains unmeasured.
+
+Main CI and the explicitly dispatched permanent-signature beta release have passed. The remaining delivery gate is physical-device acceptance of v0.25.1-beta.561; Phase 3 remains gated on it.
+
 Phase 1A–1H are merged. One Gradle app module remains appropriate; source ownership now separates Android entry point, lifecycle state, repository, persisted data, navigation, content projections, dialogs and screen components. Preserve the existing package and icon contract. Remaining Lint findings (8 version advisories, target API, backup rules, plurals, bitmap KTX) are tracked separately; no blanket suppression or unmeasured dependency upgrades.
 
-Phase 2 begins with a source-identified navigation defect: returning HOME could retain the destructive history-confirmation dialog; explicit Settings HOME also retained an obsolete drawer query. Centralize this reset in `LauncherNavigation.returnHome()` without clearing stored history, settings or favorites. Added two state tests and one Compose HOME-event regression; fresh CI pending. Physical HOME gestures, TalkBack, install-over, latency and icon rendering still require exact-device evidence. Do not start Motorola feature integration before stabilization.
+Phase 2 begins with a source-identified navigation defect: returning HOME could retain the destructive history-confirmation dialog; explicit Settings HOME also retained an obsolete drawer query. Centralize this reset in `LauncherNavigation.returnHome()` without clearing stored history, settings or favorites. Added two state tests and one Compose HOME-event regression; [PR #71](https://github.com/lolokeksu09/MONOLITH/pull/71) is merged and included in the published beta. Physical HOME gestures, TalkBack, install-over, latency and icon rendering still require exact-device evidence. Do not start Motorola feature integration before stabilization.
 
 Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
 
