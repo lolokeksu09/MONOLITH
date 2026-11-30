@@ -67,4 +67,23 @@ class ReferenceFavoritesTest {
         assertEquals(emptyList<LaunchableApp>(), chooseReferenceApps(listOf(app("a")), limit = 0))
         assertEquals(listOf("a"), chooseReferenceApps(listOf(app("a"), app("b")), limit = 1).map { it.id })
     }
+
+    @Test fun boundedOrbitPreservesPinsAndFillsOnlyAvailableSlots() {
+        val installed = (1..40).map { app("app-$it") }
+        val stats = installed.associate { it.id to LaunchStats(
+            count = it.id.substringAfter("-").toLong(),
+            lastOpened = it.id.substringAfter("-").toLong()
+        ) }
+        val hidden = setOf("app-40", "app-2")
+        val pins = listOf("app-3", "app-2", "missing", "app-1")
+        assertEquals(listOf("app-3", "app-1"), chooseReferenceApps(
+            installed, hidden, stats, limit = 2, favoriteIds = pins
+        ).map { it.id })
+        assertEquals(listOf("app-3", "app-1", "app-39", "app-38"),
+            chooseReferenceApps(installed, hidden, stats, limit = 4,
+                favoriteIds = pins).map { it.id })
+        assertEquals((39 downTo 32).map { "app-$it" }, chooseRecentlyOpenedApps(
+            installed, hidden, stats
+        ).map { it.id })
+    }
 }
