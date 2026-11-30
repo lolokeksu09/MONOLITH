@@ -58,6 +58,13 @@ class MainActivity : ComponentActivity() {
                     }
                 },
                 onAppInfo = ::openAppInfo,
+                loadAppShortcuts = model::loadAppShortcuts,
+                onLaunchShortcut = { app, shortcut ->
+                    if (!model.launchShortcut(app, shortcut.id)) {
+                        Toast.makeText(this, R.string.shortcut_launch_failed, Toast.LENGTH_SHORT).show()
+                        model.refreshApps()
+                    }
+                },
                 onOrbitFavoritesChange = model::setOrbitFavorites,
                 onPreferencesChange = model::setPreferences,
                 onHideApp = model::hide,

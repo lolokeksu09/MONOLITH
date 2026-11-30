@@ -72,6 +72,15 @@ internal class LauncherViewModel(
         return true
     }
 
+    suspend fun loadAppShortcuts(app: LaunchableApp) = repository.loadAppShortcuts(app)
+
+    fun launchShortcut(app: LaunchableApp, shortcutId: String): Boolean {
+        val next = repository.launchShortcut(app, shortcutId) ?: return false
+        statsRevision++
+        _state.update { it.copy(launchStats = it.launchStats + (app.id to next)) }
+        return true
+    }
+
     fun setOrbitFavorites(ids: List<String>) {
         val normalized = normalizeOrbitFavorites(ids)
         repository.writeOrbitFavorites(normalized)
