@@ -56,6 +56,7 @@ class MonolithScreenTest {
     private val appGamma = LaunchableApp("pkg/gamma", "Gamma", "pkg", "gamma")
     private val currentPreferences = mutableStateOf(LauncherPreferences())
     private val currentFavorites = mutableStateOf<List<String>>(emptyList())
+    private val homeRequest = mutableStateOf(0)
 
     private fun launchMonolith(
         apps: List<LaunchableApp> = listOf(appAlpha, appBeta),
@@ -73,7 +74,7 @@ class MonolithScreenTest {
             MonolithScreen(
                 apps = apps,
                 preferences = currentPreferences.value,
-                homeRequestGeneration = 0,
+                homeRequestGeneration = homeRequest.value,
                 launchStats = launchStats,
                 hiddenApps = hiddenApps,
                 orbitFavorites = currentFavorites.value,
@@ -694,6 +695,21 @@ class MonolithScreenTest {
         composeRule.waitForIdle()
         assertEquals(1, clearCount)
         composeRule.onNodeWithText("Clear launch history?").assertDoesNotExist()
+    }
+
+    @Test
+    fun systemHomeRequestDismissesHistoryConfirmationWithoutClearing() {
+        var clearCount = 0
+        launchMonolith(onClearLaunchHistory = { clearCount++ })
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        composeRule.onNodeWithText("Clear launch history").performScrollTo().performClick()
+        composeRule.onNodeWithText("Clear launch history?").assertIsDisplayed()
+
+        composeRule.runOnIdle { homeRequest.value++ }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Clear launch history?").assertDoesNotExist()
+        composeRule.onNodeWithText("OPEN ORBIT").assertExists()
+        assertEquals(0, clearCount)
     }
 
     @Test
