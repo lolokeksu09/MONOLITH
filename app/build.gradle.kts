@@ -105,11 +105,12 @@ val robolectricSdkJars = robolectricSdkVersions.map { version ->
 }
 val robolectricSdkDirectory = layout.buildDirectory.dir("robolectric-sdks")
 val prepareRobolectricSdkJars = tasks.register<Sync>("prepareRobolectricSdkJars") {
-    from(robolectricSdkJars)
+    robolectricSdkJars.forEach { from(it) }
     into(robolectricSdkDirectory)
 }
 tasks.withType<Test>().configureEach {
     dependsOn(prepareRobolectricSdkJars)
+    inputs.dir(robolectricSdkDirectory)
     systemProperty("robolectric.dependency.dir", robolectricSdkDirectory.get().asFile.absolutePath)
     testLogging {
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
