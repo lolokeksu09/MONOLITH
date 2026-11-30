@@ -6,7 +6,11 @@ Target: Lenovo Legion Y70 with Motorola Android 16 firmware. For each check, rec
 
 **2026-11-12 screenshot-only checkpoint:** Four user-provided images show collapsed/expanded Orbit, All Apps and Settings. See [the screenshot QA evidence record](QA_0.20_SCREENSHOT_2026-11-12.md). This is a **partial visual rendering observation, not a hardware QA pass**: installed release identity, gestures, install-over, HOME recovery, TalkBack and actual responsiveness remain unverified. **All device-test checkboxes below remain open.**
 
-## 2026-11-30 — v0.25.1-beta.561 acceptance gate (NOT RUN)
+## 2026-11-30 — v0.25.1-beta.561 owner feedback and detailed acceptance (open)
+
+Owner reported that signed v0.25.1-beta.561 works and explicitly instructed continuation with Motorola-inspired integration (2026-11-30 conversation). This authorizes Phase 3 development and beta delivery after CI, without representing independent or exhaustive hardware acceptance. All unobserved device checklist items remain open; the 1.0 stable gate and measured-performance requirements are unchanged.
+
+The report is qualitative; installed build identity, individual paths and measurements have not been independently observed.
 
 - [ ] Verify installed production package version `0.25.1-beta.561`, versionCode `10561`, and same-signer install-over without uninstalling; verify favorites, hidden apps and settings survive.
 - [ ] Verify HOME role, repeated HOME/Back navigation, stock launcher recovery, dismissal of confirmation dialogs and stale search reset.

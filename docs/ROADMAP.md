@@ -17,7 +17,7 @@ Updated 2026-11-30. **Latest published signed candidate:** [v0.25.1-beta.561](ht
 | 1G | Separate display projections and modal presentation from root UI | Preserve filter identities, dispatcher, dialog actions and existing tests |
 | 1H | Remove confirmed unused localized resources and simplify preference editors | All Kotlin and XML references reviewed; existing storage contracts unchanged; fresh CI |
 | 2 | Reproduce and fix existing bugs, accessibility and interaction gaps; profile actual device | Exact signed or Preview APK and recorded device results |
-| 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Phase 2 accepted; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
+| 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Owner-approved beta continuation recorded below; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
 
 Phase 1A merged through [PR #63](https://github.com/lolokeksu09/MONOLITH/pull/63), commit `f77880b1`; [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46434505944) passed unit tests, Lint, Preview identity, icon guard and disposable signing. Physical acceptance remains open.
 
@@ -46,17 +46,24 @@ Phase 1H removes eight Lint-reported unused string IDs from both English and Rus
 - PR #79: defer per-frame Orbit reads to layout/graphics layers and preserve interaction thresholds, including reduced motion.
 - PR #79 integrated head `4e8b8bd` passed [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46504616800); merged source `bd37299` has its own [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46505371148). The same main revision was published as [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) after [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed permanent certificate verification. Device timing remains unmeasured.
 
-Main CI and the explicitly dispatched permanent-signature beta release have passed. The remaining delivery gate is physical-device acceptance of v0.25.1-beta.561; Phase 3 remains gated on it.
+Main CI and permanent-signature beta release passed. Owner reported that signed v0.25.1-beta.561 works and explicitly instructed continuation with Motorola-inspired integration (2026-11-30 conversation). This authorizes Phase 3 development and beta delivery after CI, without representing independent or exhaustive hardware acceptance. All unobserved device checklist items remain open; the 1.0 stable gate and measured-performance requirements are unchanged.
 
 Phase 1A–1H are merged. One Gradle app module remains appropriate; source ownership now separates Android entry point, lifecycle state, repository, persisted data, navigation, content projections, dialogs and screen components. Preserve the existing package and icon contract. Remaining Lint findings (8 version advisories, target API, backup rules, plurals, bitmap KTX) are tracked separately; no blanket suppression or unmeasured dependency upgrades.
 
-Phase 2 begins with a source-identified navigation defect: returning HOME could retain the destructive history-confirmation dialog; explicit Settings HOME also retained an obsolete drawer query. Centralize this reset in `LauncherNavigation.returnHome()` without clearing stored history, settings or favorites. Added two state tests and one Compose HOME-event regression; [PR #71](https://github.com/lolokeksu09/MONOLITH/pull/71) is merged and included in the published beta. Physical HOME gestures, TalkBack, install-over, latency and icon rendering still require exact-device evidence. Do not start Motorola feature integration before stabilization.
+Phase 2 begins with a source-identified navigation defect: returning HOME could retain the destructive history-confirmation dialog; explicit Settings HOME also retained an obsolete drawer query. Centralize this reset in `LauncherNavigation.returnHome()` without clearing stored history, settings or favorites. Added two state tests and one Compose HOME-event regression; [PR #71](https://github.com/lolokeksu09/MONOLITH/pull/71) is merged and included in the published beta. Physical HOME gestures, TalkBack, install-over, latency and icon rendering still require exact-device evidence. The subsequent owner authorization permits scoped Phase 3 beta work while these measurements remain open.
 
 Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
 
 The historical plans below remain useful as evidence and must not be interpreted as current release status.
 
 [One-handed launch and delivery plan, 2026-11-17](PLAN_ONE_HANDED_2026-11-17.md) defines real code paths and tests, release gates, and explicitly deferred ideas.
+
+## Phase 3 — independent launcher mechanisms
+
+- [PR #81](https://github.com/lolokeksu09/MONOLITH/pull/81): app-published quick actions; merged, CI passed.
+- [PR #82](https://github.com/lolokeksu09/MONOLITH/pull/82): opt-in smart search and adaptive Orbit; merged, CI passed.
+- [PR #83](https://github.com/lolokeksu09/MONOLITH/pull/83): package batching, scoped cache and drawer warmup; integration CI and review gates apply.
+- [PR #84](https://github.com/lolokeksu09/MONOLITH/pull/84): launcher-owned directional gestures; integration CI gate applies.
 
 ## Implemented
 
