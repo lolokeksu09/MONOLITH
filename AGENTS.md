@@ -23,3 +23,9 @@ Their appearance comes from the installed app's Android activity icon, not from 
 
 ## CI efficiency baseline
 Follow the [Ventry CI efficiency standard](https://github.com/lolokeksu09/ventry-engineering-architecture/blob/main/docs/QUALITY-GATES.md#cicd-efficiency-standard-mandatory-for-architecture-audits). MONOLITH already enables Gradle task-output caching; preserve it for compatible preview builds, allow isolated PR cache reuse, and run tests/lint and disposable signing without cached verdicts. Native icon fidelity, isolated Preview ID, pinned production signer and release conditions must remain intact. CI is not physical launcher acceptance. Compare measured cold/warm runs before claiming a benefit.
+
+## Owner-approved development sequence (2026-11-30)
+
+- Follow [the current roadmap](docs/ROADMAP.md): repository cleanup and behavior-preserving architecture refactor first; existing defects and device acceptance second; Motorola-inspired independent features third.
+- Keep Activity as Android platform adapter, durable launcher state in lifecycle-aware ViewModel/StateFlow, local gesture and animation state in Compose. Split large UI files by responsibility without changing native icon fidelity or layout during phase 1.
+- Do not delete historical documents, branches or user data just because they are old. Consolidate current status and mark historical scope explicitly. Do not mix bug fixes or new features into an architecture-only patch unless required to preserve behavior.

@@ -2,7 +2,9 @@
 
 Native, offline-first AMOLED Android HOME launcher written in Kotlin + Jetpack Compose.
 
-**Latest published signed prerelease: [v0.24.0-beta.463](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.24.0-beta.463)** (2026-11-12; source `62eb199`). Android API 26–36 · production ID `dev.monolith.launcher`. The [CI on this revision](https://github.com/lolokeksu09/MONOLITH/actions/runs/43214691432) passed; physical Lenovo acceptance remains open. Unreleased ergonomics changes are in [PR #54](https://github.com/lolokeksu09/MONOLITH/pull/54) and the [one-handed plan](docs/PLAN_ONE_HANDED_2026-11-17.md). Debug Preview is a separate app.
+**Latest signed candidate recorded in [device acceptance](docs/DEVICE_ACCEPTANCE.md): [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487)** (2026-11-17; source `2ce4666`). Android API 26–36 · production ID `dev.monolith.launcher`. [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/44033324678) is recorded as passed; physical Lenovo acceptance remains open. Current Gradle version: `0.25.1-beta` (not a release claim). Debug Preview is a separate app.
+
+**Current work:** [roadmap](docs/ROADMAP.md) — architecture and repository cleanup first, existing bug fixes and device acceptance second, independent Motorola-inspired features third.
 
 ## Single Reference HOME
 
@@ -51,4 +53,4 @@ Manually dispatched main-branch releases use the original private signing key fr
 
 ## Status
 
-This is still **beta**. The signed 0.18.0-beta.400 release is published, but Lenovo Legion Y70 / Motorola Android 16 testing remains open for HOME, gestures, app launch, insets, media controls, rotation, update compatibility, icon appearance and Orbit populations. See [device acceptance](docs/DEVICE_ACCEPTANCE.md), [proposed next priorities](docs/PRODUCT_DIRECTION.md) and [0.12 removal details](docs/REMOVAL_0.12.md).
+This is still **beta**. The recorded signed candidate is listed above, but Lenovo Legion Y70 / Motorola Android 16 testing remains open for HOME, gestures, app launch, insets, media controls, rotation, update compatibility, icon appearance and Orbit populations. See [device acceptance](docs/DEVICE_ACCEPTANCE.md), [proposed next priorities](docs/PRODUCT_DIRECTION.md) and [0.12 removal details](docs/REMOVAL_0.12.md).
