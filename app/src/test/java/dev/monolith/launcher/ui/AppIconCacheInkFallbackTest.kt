@@ -10,6 +10,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LaunchableApp
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -125,6 +129,91 @@ class AppIconCacheInkFallbackTest {
                 bitmap
             })
             assertSame(bitmap, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { bitmap })
+        } finally {
+            AppIconCache.invalidate(app.packageName)
+        }
+    }
+
+    @Test fun simultaneousMissesShareOneRender() {
+        val app = LaunchableApp("test.shared/Activity", "Shared", "test.shared", "Activity")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val renders = AtomicInteger()
+        val first = FutureTask<Bitmap?> {
+            AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                renders.incrementAndGet()
+                entered.countDown()
+                check(release.await(10, TimeUnit.SECONDS))
+                bitmap
+            }
+        }
+        val second = FutureTask<Bitmap?> {
+            AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                renders.incrementAndGet()
+                bitmap
+            }
+        }
+        val worker = Thread(first)
+        val follower = Thread(second)
+        AppIconCache.invalidate(app.packageName)
+        try {
+            worker.start()
+            assertTrue(entered.await(5, TimeUnit.SECONDS))
+            follower.start()
+            // Observe the follower joining the active flight before releasing it.
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (!second.isDone && follower.state != Thread.State.WAITING &&
+                System.nanoTime() < deadline) {
+                Thread.sleep(1)
+            }
+            assertEquals(Thread.State.WAITING, follower.state)
+            assertFalse(second.isDone)
+            release.countDown()
+            assertSame(bitmap, first.get(5, TimeUnit.SECONDS))
+            assertSame(bitmap, second.get(5, TimeUnit.SECONDS))
+            assertEquals(1, renders.get())
+        } finally {
+            release.countDown()
+            worker.join(5000)
+            follower.join(5000)
+            AppIconCache.invalidate(app.packageName)
+        }
+    }
+
+    @Test fun failedRenderDoesNotPreventRetry() {
+        val app = LaunchableApp("test.retry/Activity", "Retry", "test.retry", "Activity")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        AppIconCache.invalidate(app.packageName)
+        try {
+            assertNull(AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { null })
+            val failure = IllegalStateException("render failure")
+            try {
+                AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { throw failure }
+                org.junit.Assert.fail("Expected render failure")
+            } catch (actual: IllegalStateException) {
+                assertSame(failure, actual)
+            }
+            assertSame(bitmap, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { bitmap })
+        } finally {
+            AppIconCache.invalidate(app.packageName)
+        }
+    }
+
+    @Test fun invalidationStartsFreshFlightBeforeOldRenderCompletes() {
+        val app = LaunchableApp("test.generations/Activity", "Generations", "test.generations", "Activity")
+        val old = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        val fresh = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        AppIconCache.invalidate(app.packageName)
+        try {
+            assertNull(AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                AppIconCache.invalidate(app.packageName)
+                assertSame(fresh, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { fresh })
+                old
+            })
+            assertSame(fresh, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                error("Fresh generation must remain cached")
+            })
         } finally {
             AppIconCache.invalidate(app.packageName)
         }
