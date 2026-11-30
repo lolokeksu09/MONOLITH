@@ -1,8 +1,17 @@
-# MONOLITH 0.25.1 beta — INK, App Drawer, Settings & Orbit
+# MONOLITH 0.25.1 beta — architecture, stability and interaction
 
-**Beta update** to `v0.25.0-beta.487`, signed with MONOLITH's existing permanent production certificate. Android application ID: `dev.monolith.launcher`.
+**Published beta `v0.25.1-beta.561`** updates `v0.25.1-beta.497`. Release CI verified the existing pinned permanent certificate. Android application ID: `dev.monolith.launcher`.
 
-## Fixed
+## Changes after the previously published 0.25.1-beta.497
+
+- PRs #63–#70: lifecycle-aware MVVM/StateFlow, repository boundary, navigation, shared UI and source/resource cleanup; existing data and app identity preserved.
+- PRs #71–#76: reset HOME navigation/dialog/search state, reject stale icon cache writes, retain package invalidation during Activity stop/start, resolve Robolectric SDK artifacts through Gradle, disable exit-animation collapse input, and preserve repeated drawer-query result identity.
+- PR #77: bounded stable ranking for Orbit and Editorial.
+- PR #78: coalesce concurrent identical icon render requests without publishing stale generations.
+- PR #79: defer per-frame Orbit reads to layout/graphics layers and preserve interaction thresholds, including reduced motion.
+- PR #79 integrated head `4e8b8bd` passed [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46504616800); merged source `bd37299` has its own [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46505371148). The same main revision was published as [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) after [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed permanent certificate verification. Device timing remains unmeasured.
+
+## Earlier visual refinements retained
 - **INK icon rendering:** nearly transparent native monochrome icons fall back to their untouched original activity icon; visible monochrome alpha masks are tinted consistently.
 - **Settings search toggle:** tapping the entire settings row, including its label, toggles app-drawer search. Search-position options stay available when search is enabled.
 
@@ -17,8 +26,8 @@
 - The Preview build remains `dev.monolith.launcher.preview` and **is not** a production update. The published release APK is the actual signed `dev.monolith.launcher` build.
 
 ## Verification and outstanding limitations
-- The combined PR #60 source passed Android CI [#44055318432](https://github.com/lolokeksu09/MONOLITH/actions/runs/44055318432): unit/Compose tests, Android Lint, icon-fidelity guard, Preview identity, Debug APK and disposable-key smoke signing.
-- Production release workflow **must verify the pinned permanent certificate SHA-256** before a release can be published. A passing disposable-key check alone is insufficient.
+- Historical visual integration PR #60 passed Android CI [#44055318432](https://github.com/lolokeksu09/MONOLITH/actions/runs/44055318432): unit/Compose tests, Android Lint, icon-fidelity guard, Preview identity, Debug APK and disposable-key smoke signing.
+- [Release CI #561](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) verified the pinned permanent certificate SHA-256 and published the signed APK. The release description at the immutable source revision predates this documentation update; this file records the actual delivered scope.
 - **No physical Lenovo validation has been completed** for the combined build. INK visual fidelity for "Диск", interaction with TalkBack, Orbit drag/swipe arbitration, typography, animation smoothness and retained preferences after install-over remain to be checked.
 - This is **not a stable release**. Keep the stock launcher installed. **Install over** the currently signed MONOLITH to retain its app data; do not uninstall the old version first.
 

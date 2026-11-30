@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.25.1-beta.561 — architecture and stabilization (2026-11-30)
+
+- PRs #63–#70: lifecycle-aware MVVM/StateFlow, repository boundary, navigation, shared UI and source/resource cleanup; existing data and app identity preserved.
+- PRs #71–#76: reset HOME navigation/dialog/search state, reject stale icon cache writes, retain package invalidation during Activity stop/start, resolve Robolectric SDK artifacts through Gradle, disable exit-animation collapse input, and preserve repeated drawer-query result identity.
+- PR #77: bounded stable ranking for Orbit and Editorial.
+- PR #78: coalesce concurrent identical icon render requests without publishing stale generations.
+- PR #79: defer per-frame Orbit reads to layout/graphics layers and preserve interaction thresholds, including reduced motion.
+- PR #79 integrated head `4e8b8bd` passed [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46504616800); merged source `bd37299` has its own [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46505371148). The same main revision was published as [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) after [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed permanent certificate verification. Device timing remains unmeasured.
+
 ## v0.25.1-beta — combined visual polish release
 
 - Release integration PR #60: approved INK transparency fallback, compact App Drawer, accessible full-row Settings search switch, improved Orbit trigger contrast and screen-reader semantics.
