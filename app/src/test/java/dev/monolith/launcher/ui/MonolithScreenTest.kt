@@ -1,6 +1,7 @@
 package dev.monolith.launcher.ui
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -268,6 +269,47 @@ class MonolithScreenTest {
                 ).assertExists()
             }.isSuccess
         }
+    }
+
+    @Test
+    fun orbitCollapseControlIsDisabledDuringExitAnimation() {
+        val expanded = mutableStateOf(true)
+        composeRule.setContent {
+            MinimalScene(
+                now = java.time.LocalDateTime.of(2026, 11, 30, 12, 0),
+                apps = listOf(appAlpha),
+                iconStyle = AppIconStyle.ORIGINAL,
+                orbitOpen = expanded.value,
+                motionDuration = 420,
+                onOpenOrbit = { expanded.value = true },
+                onCloseOrbit = { expanded.value = false },
+                onLaunch = {},
+                onActions = {},
+                onPlayPause = {},
+                onNext = {}
+            )
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Collapse orbit").assertExists()
+        composeRule.mainClock.autoAdvance = false
+        try {
+            composeRule.runOnIdle {
+                expanded.value = false
+                // Publish the snapshot before advancing the paused frame clock.
+                Snapshot.sendApplyNotifications()
+            }
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.onNodeWithText("Collapse orbit").assertExists()
+            // The outgoing row is still composed, but must not reopen Orbit.
+            composeRule.onNodeWithText("Collapse orbit").assertIsNotEnabled()
+            assertFalse(expanded.value)
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Collapse orbit").assertDoesNotExist()
     }
 
     @Test
