@@ -219,7 +219,7 @@ internal fun LauncherSettingsScreen(
             Text(stringResource(R.string.back_home),
                 fontSize = 13.sp, color = Muted)
         }
-}
+    }
 }
 
 @Composable
