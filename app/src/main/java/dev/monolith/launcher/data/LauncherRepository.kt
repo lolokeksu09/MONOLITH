@@ -21,6 +21,8 @@ internal interface LauncherRepository {
     suspend fun loadCatalog(): LauncherCatalogSnapshot
     /** Null indicates a failed launch; failed launches must not record history. */
     fun launchApp(app: LaunchableApp): LaunchStats?
+    suspend fun loadAppShortcuts(app: LaunchableApp): List<AppTaskShortcut> = emptyList()
+    fun launchShortcut(app: LaunchableApp, shortcutId: String): LaunchStats? = null
     fun writePreferences(value: LauncherPreferences)
     fun writeHiddenApps(ids: Set<String>)
     fun writeOrbitFavorites(ids: List<String>)
@@ -31,6 +33,7 @@ internal interface LauncherRepository {
 internal class AndroidLauncherRepository(context: Context) : LauncherRepository {
     private val appContext = context.applicationContext
     private val catalog = AppCatalog(appContext)
+    private val shortcuts = AppShortcutCatalog(appContext)
     private val settings = LauncherSettingsStore(appContext)
     private val stats = LaunchStatsStore(appContext)
     private val hidden = HiddenAppsStore(appContext)
@@ -49,6 +52,12 @@ internal class AndroidLauncherRepository(context: Context) : LauncherRepository 
 
     override fun launchApp(app: LaunchableApp): LaunchStats? =
         if (catalog.launch(app)) stats.record(app.id) else null
+
+    override suspend fun loadAppShortcuts(app: LaunchableApp): List<AppTaskShortcut> =
+        withContext(Dispatchers.IO) { shortcuts.load(app) }
+
+    override fun launchShortcut(app: LaunchableApp, shortcutId: String): LaunchStats? =
+        if (shortcuts.launch(app, shortcutId)) stats.record(app.id) else null
 
     override fun writePreferences(value: LauncherPreferences) = settings.write(value)
     override fun writeHiddenApps(ids: Set<String>) = hidden.write(ids)

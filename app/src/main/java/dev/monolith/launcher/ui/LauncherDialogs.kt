@@ -1,5 +1,7 @@
 package dev.monolith.launcher.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.monolith.launcher.R
+import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.ORBIT_CAPACITY
 import dev.monolith.launcher.data.toggleOrbitFavorite
@@ -61,15 +64,25 @@ internal fun LauncherAppActionsSheet(
     onLaunch: (LaunchableApp) -> Unit,
     onAppInfo: (LaunchableApp) -> Unit,
     onHideApp: (LaunchableApp) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    shortcuts: List<AppTaskShortcut> = emptyList(),
+    onLaunchShortcut: (AppTaskShortcut) -> Unit = {}
 ) {
     ModalBottomSheet(onDismissRequest = { onDismiss() }, containerColor = Panel) {
-        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
             Text(app.label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             Text(app.packageName, color = Muted, fontSize = 12.sp)
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = { onLaunch(app) }) {
                 Text(stringResource(R.string.open_app))
+            }
+            if (shortcuts.isNotEmpty()) {
+                Text(stringResource(R.string.app_task_shortcuts), color = Muted, fontSize = 12.sp)
+                shortcuts.forEach { shortcut ->
+                    TextButton(onClick = { onLaunchShortcut(shortcut) }) {
+                        Text(shortcut.label)
+                    }
+                }
             }
             val pinnedToOrbit = app.id in orbitFavorites
             TextButton(

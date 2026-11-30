@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import dev.monolith.launcher.data.AppIconStyle
+import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
@@ -69,7 +70,10 @@ class MonolithScreenTest {
         onPreferencesChange: (LauncherPreferences) -> Unit =
             { currentPreferences.value = it },
         onClearLaunchHistory: () -> Unit = {},
-        onLaunch: (LaunchableApp) -> Unit = {}
+        onLaunch: (LaunchableApp) -> Unit = {},
+        isDefaultHome: Boolean = true,
+        loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
+        onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> }
     ) {
         composeRule.setContent {
             MonolithScreen(
@@ -81,7 +85,7 @@ class MonolithScreenTest {
                 orbitFavorites = currentFavorites.value,
                 loading = loading,
                 loadError = loadError,
-                isDefaultHome = true,
+                isDefaultHome = isDefaultHome,
                 onRetry = onRetry,
                 onMakeDefaultHome = {},
                 onLaunch = onLaunch,
@@ -90,7 +94,9 @@ class MonolithScreenTest {
                 onPreferencesChange = onPreferencesChange,
                 onHideApp = {},
                 onUnhideApp = {},
-                onClearLaunchHistory = onClearLaunchHistory
+                onClearLaunchHistory = onClearLaunchHistory,
+                loadAppShortcuts = loadAppShortcuts,
+                onLaunchShortcut = onLaunchShortcut
             )
         }
     }
@@ -617,6 +623,39 @@ class MonolithScreenTest {
     }
 
     @Test
+    fun appTaskShortcutLaunchesSelectedAppActionAndReturnsHome() {
+        val task = AppTaskShortcut("compose", "Compose message")
+        val launched = mutableListOf<Pair<LaunchableApp, AppTaskShortcut>>()
+        launchMonolith(
+            loadAppShortcuts = { app -> if (app == appAlpha) listOf(task) else emptyList() },
+            onLaunchShortcut = { app, shortcut -> launched += app to shortcut }
+        )
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Compose message").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(appAlpha to task), launched)
+        composeRule.onNodeWithText("ALL APPS ↑").assertExists()
+        composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+    }
+
+    @Test
+    fun nonDefaultHomeKeepsExistingActionsWithoutQueryingTaskShortcuts() {
+        var queried = false
+        launchMonolith(isDefaultHome = false, loadAppShortcuts = {
+            queried = true
+            listOf(AppTaskShortcut("compose", "Compose message"))
+        })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        assertFalse(queried)
+        composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+        composeRule.onNodeWithText("Pin to Orbit").assertExists()
+    }
+
+    @Test
     fun longPressAppCanPinAndUnpinWithoutOpeningSettings() {
         launchMonolith()
         composeRule.onNodeWithText("ALL APPS ↑").performClick()
@@ -842,14 +881,16 @@ class MonolithScreenTest {
 
         // The whole settings row is an accessible switch, not a tiny hit target.
         composeRule.onNode(
-            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and
+                hasText("Show search bar in app drawer")
         ).assertExists()
         composeRule.onNodeWithText("Show search bar in app drawer").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertFalse(currentPreferences.value.showDrawerSearch)
         composeRule.onNodeWithText("Search bar position").assertDoesNotExist()
+        composeRule.onNodeWithText("Smart app search").assertDoesNotExist()
 
-        composeRule.onNodeWithText("Show search bar in app drawer").performClick()
+        composeRule.onNodeWithText("Show search bar in app drawer").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertTrue(currentPreferences.value.showDrawerSearch)
         composeRule.onNodeWithText("Search bar position").assertExists()

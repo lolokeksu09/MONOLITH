@@ -92,6 +92,8 @@
     <string name="reference_move_up">Переместить %1$s выше</string>
     <string name="reference_move_down">Переместить %1$s ниже</string>
     <string name="reference_done">Готово</string>
+    <string name="app_task_shortcuts">Быстрые действия</string>
+    <string name="shortcut_launch_failed">Это действие больше недоступно</string>
     <string name="adaptive_orbit_toggle">Адаптивный Orbit</string>
     <string name="adaptive_orbit_hint">Свободные места подбираются по недавним и частым запускам в MONOLITH. Закреплённые остаются в своём порядке.</string>
     <string name="smart_drawer_search_toggle">Умный поиск приложений</string>
