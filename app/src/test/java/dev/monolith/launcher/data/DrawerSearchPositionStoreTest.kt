@@ -44,6 +44,22 @@ class DrawerSearchPositionStoreTest {
     }
 
     @Test
+    fun smartSearchAndAdaptiveOrbitAreOptInAndPersistWithoutResettingExistingSettings() {
+        val context = RuntimeEnvironment.getApplication()
+        val raw = context.getSharedPreferences("monolith_settings", Context.MODE_PRIVATE)
+        raw.edit().clear().putInt("drawer_columns", 5).putString("app_sort", "Z_A").commit()
+        val store = LauncherSettingsStore(context)
+        val before = store.read()
+        assertFalse(before.smartDrawerSearch)
+        assertFalse(before.adaptiveOrbit)
+        store.write(before.copy(smartDrawerSearch = true, adaptiveOrbit = true))
+        val after = LauncherSettingsStore(context).read()
+        assertTrue(after.smartDrawerSearch)
+        assertTrue(after.adaptiveOrbit)
+        assertEquals(before, after.copy(smartDrawerSearch = false, adaptiveOrbit = false))
+    }
+
+    @Test
     fun disabledDrawerSearchRemainsDisabledWithBottomPositionSaved() {
         val context = RuntimeEnvironment.getApplication()
         val raw = context.getSharedPreferences("monolith_settings", Context.MODE_PRIVATE)

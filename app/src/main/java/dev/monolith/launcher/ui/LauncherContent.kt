@@ -9,6 +9,7 @@ import dev.monolith.launcher.data.DrawerProjectionResult
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
+import dev.monolith.launcher.data.filterApps
 import dev.monolith.launcher.data.chooseReferenceApps
 import dev.monolith.launcher.data.chooseRecentlyOpenedApps
 import dev.monolith.launcher.data.matchingDrawerApps
@@ -35,7 +36,10 @@ internal fun singleDrawerImeMatch(
     visibleApps: List<LaunchableApp>?
 ): LaunchableApp? =
     if (searchEnabled && query.isNotBlank() && query == settledQuery)
-        visibleApps?.singleOrNull()
+        visibleApps?.singleOrNull()?.takeIf { candidate ->
+            // A transliteration/keyboard-layout/initials guess is never an implicit launch.
+            filterApps(listOf(candidate), query).isNotEmpty()
+        }
     else null
 
 internal data class LauncherContent(
@@ -63,7 +67,7 @@ internal fun rememberLauncherContent(
     val locale = Locale.getDefault()
     val drawerRequest = remember(
         apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,
-        preferences.appSort, launchStats, locale
+        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch
     ) {
         DrawerProjectionRequest(
             apps = apps,
@@ -72,7 +76,8 @@ internal fun rememberLauncherContent(
             searchEnabled = preferences.showDrawerSearch,
             sort = preferences.appSort,
             stats = launchStats,
-            locale = locale
+            locale = locale,
+            smartSearch = preferences.smartDrawerSearch
         )
     }
     val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest) {
@@ -85,14 +90,16 @@ internal fun rememberLauncherContent(
             query, debouncedQuery, preferences.showDrawerSearch
         )) null else matchingDrawerApps(drawerRequest, drawerResult)
     val referenceApps = remember(
-        apps, hiddenApps, launchStats, orbitFavorites, preferences.orbitDensity
+        apps, hiddenApps, launchStats, orbitFavorites, preferences.orbitDensity,
+        preferences.adaptiveOrbit
     ) {
         chooseReferenceApps(
             apps = apps,
             hiddenIds = hiddenApps,
             stats = launchStats,
             limit = preferences.orbitDensity,
-            favoriteIds = orbitFavorites
+            favoriteIds = orbitFavorites,
+            adaptive = preferences.adaptiveOrbit
         )
     }
     // Editorial uses real launcher-local recent activity; Orbit retains its

@@ -124,6 +124,12 @@ internal fun LauncherSettingsScreen(
             title = stringResource(R.string.reference_customize_orbit),
             onClick = { onOrbitSettings() }
         )
+        SettingsSwitchRow(
+            title = stringResource(R.string.adaptive_orbit_toggle),
+            checked = preferences.adaptiveOrbit,
+            onCheckedChange = { onPreferencesChange(preferences.copy(adaptiveOrbit = it)) }
+        )
+        Text(stringResource(R.string.adaptive_orbit_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         SettingsSectionHeading(stringResource(R.string.settings_section_catalog))
         SettingsSwitchRow(
@@ -134,6 +140,12 @@ internal fun LauncherSettingsScreen(
             }
         )
         if (preferences.showDrawerSearch) {
+            SettingsSwitchRow(
+                title = stringResource(R.string.smart_drawer_search_toggle),
+                checked = preferences.smartDrawerSearch,
+                onCheckedChange = { onPreferencesChange(preferences.copy(smartDrawerSearch = it)) }
+            )
+            Text(stringResource(R.string.smart_drawer_search_hint), color = Muted, fontSize = 12.sp)
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.drawer_search_position),
                 color = Muted, fontSize = 12.sp)
