@@ -2,6 +2,7 @@ package dev.monolith.launcher.data
 
 import java.text.Collator
 import java.util.Locale
+import java.util.PriorityQueue
 
 /** Usage order is based only on successful launches made through MONOLITH. */
 enum class AppSort {
@@ -19,13 +20,19 @@ fun sortApps(
     sort: AppSort,
     stats: Map<String, LaunchStats> = emptyMap(),
     locale: Locale = Locale.getDefault()
-): List<LaunchableApp> {
+): List<LaunchableApp> = apps.sortedWith(appComparator(sort, stats, locale))
+
+private fun appComparator(
+    sort: AppSort,
+    stats: Map<String, LaunchStats>,
+    locale: Locale
+): Comparator<LaunchableApp> {
     val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
     val alpha = Comparator<LaunchableApp> { a, b ->
         val byLabel = collator.compare(a.label, b.label)
         if (byLabel != 0) byLabel else a.id.compareTo(b.id)
     }
-    val compare = Comparator<LaunchableApp> { a, b ->
+    return Comparator<LaunchableApp> { a, b ->
         fun fallback(n: Int): Int = if (n != 0) n else alpha.compare(a, b)
         val aa = stats[a.id] ?: LaunchStats()
         val bb = stats[b.id] ?: LaunchStats()
@@ -46,5 +53,37 @@ fun sortApps(
             }
         }
     }
-    return apps.sortedWith(compare)
+}
+
+/**
+ * Return the same stable prefix as sortApps without sorting the entire catalog
+ * when HOME needs only a handful of results. The input index breaks exact
+ * comparator ties, preserving the original stable-sort order.
+ */
+internal fun topSortedApps(
+    apps: List<LaunchableApp>,
+    sort: AppSort,
+    limit: Int,
+    stats: Map<String, LaunchStats> = emptyMap(),
+    locale: Locale = Locale.getDefault()
+): List<LaunchableApp> {
+    if (limit <= 0 || apps.isEmpty()) return emptyList()
+    if (limit >= apps.size) return sortApps(apps, sort, stats, locale)
+    val comparator = appComparator(sort, stats, locale)
+    val order = Comparator<IndexedValue<LaunchableApp>> { a, b ->
+        val comparison = comparator.compare(a.value, b.value)
+        if (comparison != 0) comparison else a.index.compareTo(b.index)
+    }
+    // Worst retained item at the head; only better candidates replace it.
+    val best = PriorityQueue(limit, order.reversed())
+    apps.forEachIndexed { index, app ->
+        val candidate = IndexedValue(index, app)
+        if (best.size < limit) {
+            best.add(candidate)
+        } else if (order.compare(candidate, best.peek()) < 0) {
+            best.poll()
+            best.add(candidate)
+        }
+    }
+    return best.sortedWith(order).map { it.value }
 }
