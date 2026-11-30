@@ -1,6 +1,7 @@
 package dev.monolith.launcher.ui
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -280,7 +281,8 @@ class MonolithScreenTest {
                 iconStyle = AppIconStyle.ORIGINAL,
                 orbitOpen = expanded.value,
                 motionDuration = 420,
-                onToggleOrbit = { expanded.value = !expanded.value },
+                onOpenOrbit = { expanded.value = true },
+                onCloseOrbit = { expanded.value = false },
                 onLaunch = {},
                 onActions = {},
                 onPlayPause = {},
@@ -291,8 +293,15 @@ class MonolithScreenTest {
         composeRule.onNodeWithText("Collapse orbit").assertExists()
         composeRule.mainClock.autoAdvance = false
         try {
-            composeRule.runOnIdle { expanded.value = false }
-            composeRule.mainClock.advanceTimeBy(32L)
+            composeRule.runOnIdle {
+                expanded.value = false
+                // Publish the snapshot before advancing the paused frame clock.
+                Snapshot.sendApplyNotifications()
+            }
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.onNodeWithText("Collapse orbit").assertExists()
             // The outgoing row is still composed, but must not reopen Orbit.
             composeRule.onNodeWithText("Collapse orbit").assertIsNotEnabled()
             assertFalse(expanded.value)
