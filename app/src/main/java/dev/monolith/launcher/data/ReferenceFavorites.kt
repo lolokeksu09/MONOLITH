@@ -11,12 +11,17 @@ fun chooseReferenceApps(
     limit: Int = ORBIT_CAPACITY,
     favoriteIds: List<String> = emptyList()
 ): List<LaunchableApp> {
+    val capacity = limit.coerceIn(0, ORBIT_CAPACITY)
+    if (capacity == 0) return emptyList()
     val installed = filterHiddenApps(apps, hiddenIds)
     val byId = installed.associateBy { it.id }
-    val priority = normalizeOrbitFavorites(favoriteIds).mapNotNull(byId::get)
+    val priority = normalizeOrbitFavorites(favoriteIds).mapNotNull(byId::get).take(capacity)
+    if (priority.size == capacity) return priority
     val usedIds = priority.mapTo(mutableSetOf()) { it.id }
-    val remaining = sortApps(installed.filterNot { it.id in usedIds }, AppSort.FREQUENT, stats)
-    return (priority + remaining).take(limit.coerceIn(0, ORBIT_CAPACITY))
+    val remaining = topSortedApps(
+        installed.filterNot { it.id in usedIds }, AppSort.FREQUENT, capacity - priority.size, stats
+    )
+    return priority + remaining
 }
 
 /**
@@ -33,6 +38,5 @@ fun chooseRecentlyOpenedApps(
     val eligible = filterHiddenApps(apps, hiddenIds)
         .distinctBy { it.id }
         .filter { (stats[it.id]?.lastOpened ?: 0L) > 0L }
-    return sortApps(eligible, AppSort.LAST_OPENED, stats)
-        .take(limit.coerceIn(0, 8))
+    return topSortedApps(eligible, AppSort.LAST_OPENED, limit.coerceIn(0, 8), stats)
 }
