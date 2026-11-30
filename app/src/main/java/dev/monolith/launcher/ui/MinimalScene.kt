@@ -32,6 +32,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -81,7 +85,7 @@ internal fun MinimalScene(
     onPlayPause: () -> Unit,
     onNext: () -> Unit
 ) {
-    val orbitProgress by animateFloatAsState(
+    val orbitProgress = animateFloatAsState(
         targetValue = if (orbitOpen) 1f else 0f,
         animationSpec = if (motionDuration == 0) tween(0) else spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
@@ -96,7 +100,11 @@ internal fun MinimalScene(
     val orbitToggleLabel = stringResource(R.string.reference_orbit_toggle)
     // Drag selection is transient: neither app order nor user settings change.
     var draggedOrbitIndex by remember(orbitOpen, apps) { mutableStateOf<Int?>(null) }
-    val latestOrbitProgress by rememberUpdatedState(orbitProgress)
+    // Only threshold crossings change composition; individual frames move
+    // the existing nodes in layout and graphics layers.
+    val centerReady by remember(orbitProgress) {
+        derivedStateOf(structuralEqualityPolicy()) { orbitProgress.value <= .62f }
+    }
     val latestOrbitOpen by rememberUpdatedState(orbitOpen)
     val latestLaunch by rememberUpdatedState(onLaunch)
 
@@ -205,7 +213,7 @@ internal fun MinimalScene(
                 }
                 // Do not block a single app at (0, 0) once the Orbit opens.
                 // During collapse, wait until the center indicator is visible.
-                if (!orbitOpen && orbitProgress <= .62f) {
+                if (!orbitOpen && centerReady) {
                     Box(
                         modifier = Modifier.size(48.dp)
                             .semantics {
@@ -223,8 +231,8 @@ internal fun MinimalScene(
                     ) {
                         Canvas(
                             Modifier.size(42.dp).graphicsLayer {
-                                alpha = (1f - orbitProgress * 1.6f).coerceIn(0f, 1f)
-                                scaleX = 1f + orbitProgress * .18f
+                                alpha = (1f - orbitProgress.value * 1.6f).coerceIn(0f, 1f)
+                                scaleX = 1f + orbitProgress.value * .18f
                                 scaleY = scaleX
                             }
                         ) {
@@ -274,14 +282,14 @@ internal fun MinimalScene(
                                         yDp = (change.position.y - size.height / 2f) / density +
                                             176f,
                                         orbitScale = orbitScale,
-                                        progress = latestOrbitProgress,
+                                        progress = orbitProgress.value,
                                         expanded = latestOrbitOpen
                                     )
                                 },
                                 onDragEnd = {
                                     val index = draggedOrbitIndex
                                     draggedOrbitIndex = null
-                                    if (orbitHitTargetsEnabled(latestOrbitOpen, latestOrbitProgress)) {
+                                    if (orbitHitTargetsEnabled(latestOrbitOpen, orbitProgress.value)) {
                                         index?.let { apps.getOrNull(it) }?.let(latestLaunch)
                                     }
                                 },
@@ -350,7 +358,7 @@ private fun OrbitCluster(
     iconStyle: AppIconStyle,
     expanded: Boolean,
     orbitScale: Float,
-    progress: Float,
+    progress: State<Float>,
     onLaunch: (LaunchableApp) -> Unit,
     onActions: (LaunchableApp) -> Unit
 ) {
@@ -358,24 +366,39 @@ private fun OrbitCluster(
     val icons = positions.mapIndexed { index, _ ->
         rememberAppIcon(apps[index], iconStyle)
     }
-    val local = progress.coerceIn(0f, 1f)
-    if (expanded || local > .001f) positions.forEachIndexed { index, point ->
+    val visible by remember(progress, expanded) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            expanded || progress.value.coerceIn(0f, 1f) > .001f
+        }
+    }
+    val hitTargetsEnabled by remember(progress, expanded) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            orbitHitTargetsEnabled(expanded, progress.value.coerceIn(0f, 1f))
+        }
+    }
+    if (visible) positions.forEachIndexed { index, point ->
         val app = apps[index]
         val bitmap = icons[index]
         Box(
             modifier = Modifier
-                .offset(x = (point.x * orbitScale * local).dp,
-                        y = (point.y * orbitScale * local).dp)
+                .offset {
+                    val local = progress.value.coerceIn(0f, 1f)
+                    IntOffset(
+                        (point.x * orbitScale * local).dp.roundToPx(),
+                        (point.y * orbitScale * local).dp.roundToPx()
+                    )
+                }
                 .zIndex(index.toFloat())
                 .size(48.dp)
                 .graphicsLayer {
+                    val local = progress.value.coerceIn(0f, 1f)
                     alpha = (local * 1.35f).coerceIn(0f, 1f)
                     scaleX = .80f + .20f * local
                     scaleY = scaleX
                 }
                 .semantics { contentDescription = app.label }
                 .combinedClickable(
-                    enabled = orbitHitTargetsEnabled(expanded, local),
+                    enabled = hitTargetsEnabled,
                     onClick = { onLaunch(app) },
                     onLongClick = { onActions(app) },
                     onClickLabel = stringResource(R.string.open_app),
