@@ -9,7 +9,8 @@ fun chooseReferenceApps(
     hiddenIds: Set<String> = emptySet(),
     stats: Map<String, LaunchStats> = emptyMap(),
     limit: Int = ORBIT_CAPACITY,
-    favoriteIds: List<String> = emptyList()
+    favoriteIds: List<String> = emptyList(),
+    adaptive: Boolean = false
 ): List<LaunchableApp> {
     val capacity = limit.coerceIn(0, ORBIT_CAPACITY)
     if (capacity == 0) return emptyList()
@@ -18,9 +19,10 @@ fun chooseReferenceApps(
     val priority = normalizeOrbitFavorites(favoriteIds).mapNotNull(byId::get).take(capacity)
     if (priority.size == capacity) return priority
     val usedIds = priority.mapTo(mutableSetOf()) { it.id }
-    val remaining = topSortedApps(
-        installed.filterNot { it.id in usedIds }, AppSort.FREQUENT, capacity - priority.size, stats
-    )
+    val candidates = installed.filterNot { it.id in usedIds }
+    val slots = capacity - priority.size
+    val remaining = if (adaptive) adaptiveOrbitApps(candidates, stats, slots)
+        else topSortedApps(candidates, AppSort.FREQUENT, slots, stats)
     return priority + remaining
 }
 

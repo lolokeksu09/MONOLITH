@@ -17,7 +17,9 @@ data class LauncherPreferences(
     val drawerSearchPosition: DrawerSearchPosition = DrawerSearchPosition.TOP,
     val appSort: AppSort = AppSort.A_Z,
     val appIconStyle: AppIconStyle = AppIconStyle.ORIGINAL,
-    val orbitDensity: Int = ORBIT_CAPACITY
+    val orbitDensity: Int = ORBIT_CAPACITY,
+    val smartDrawerSearch: Boolean = false,
+    val adaptiveOrbit: Boolean = false
 )
 
 fun normalizeColumns(value: Int): Int = value.coerceIn(3, 6)
@@ -46,7 +48,9 @@ class LauncherSettingsStore(context: Context) {
         ),
         orbitDensity = normalizeOrbitDensity(
             prefs.getInt("orbit_density", ORBIT_CAPACITY)
-        )
+        ),
+        smartDrawerSearch = prefs.getBoolean("smart_drawer_search", false),
+        adaptiveOrbit = prefs.getBoolean("adaptive_orbit", false)
     )
 
     fun write(value: LauncherPreferences) {
@@ -57,6 +61,8 @@ class LauncherSettingsStore(context: Context) {
             putString("app_sort", value.appSort.name)
             putString("app_icon_style", value.appIconStyle.name)
             putInt("orbit_density", normalizeOrbitDensity(value.orbitDensity))
+            putBoolean("smart_drawer_search", value.smartDrawerSearch)
+            putBoolean("adaptive_orbit", value.adaptiveOrbit)
         }
     }
 }
