@@ -48,8 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-internal enum class Screen { HOME, ALL_APPS, SETTINGS, ORBIT_APPS, HIDDEN_APPS }
-
 /**
  * While the input is debouncing, never render a catalog calculated for another query.
  * The blank-query path still clears immediately without waiting for debounce.
@@ -70,14 +68,6 @@ internal fun singleDrawerImeMatch(
     if (searchEnabled && query.isNotBlank() && query == settledQuery)
         visibleApps?.singleOrNull()
     else null
-
-/** Return to the parent settings screen instead of unexpectedly jumping HOME. */
-internal fun destinationOnBack(screen: Screen, settingsOrigin: Screen): Screen = when (screen) {
-    Screen.ORBIT_APPS, Screen.HIDDEN_APPS -> Screen.SETTINGS
-    Screen.SETTINGS -> if (settingsOrigin == Screen.ALL_APPS) Screen.ALL_APPS else Screen.HOME
-    Screen.ALL_APPS -> Screen.HOME
-    Screen.HOME -> Screen.HOME
-}
 
 /** Reference HOME remains the only desktop. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,14 +92,13 @@ fun MonolithScreen(
     onUnhideApp: (LaunchableApp) -> Unit,
     onClearLaunchHistory: () -> Unit
 ) {
-    var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
-    var settingsOrigin by rememberSaveable { mutableStateOf(Screen.HOME) }
-    var query by rememberSaveable { mutableStateOf("") }
+    val navigation = rememberSaveable(saver = LauncherNavigation.saver) { LauncherNavigation() }
     var debouncedQuery by rememberSaveable { mutableStateOf("") }
-    var orbitQuery by rememberSaveable { mutableStateOf("") }
-    var orbitPinnedOnly by rememberSaveable { mutableStateOf(false) }
-    var confirmClearLaunchHistory by rememberSaveable { mutableStateOf(false) }
-    var selectedApp by remember { mutableStateOf<LaunchableApp?>(null) }
+    val screen = navigation.screen
+    val query = navigation.query
+    val orbitQuery = navigation.orbitQuery
+    val orbitPinnedOnly = navigation.orbitPinnedOnly
+    val selectedApp = navigation.selectedApp
     // Unicode collation and full-catalog sorting happen away from the UI thread.
     // The retained result from a previous effect is never displayed when the
     // request changes (especially after an app becomes hidden).
@@ -156,21 +145,17 @@ fun MonolithScreen(
     val editorialApps = recentEditorialApps.ifEmpty { referenceApps }
 
     val launchAndReturnHome: (LaunchableApp) -> Unit = { app ->
-        screen = Screen.HOME
-        query = ""
-        selectedApp = null
+        navigation.returnHome()
         onLaunch(app)
     }
 
     LaunchedEffect(homeRequestGeneration) {
         if (homeRequestGeneration > 0) {
-            screen = Screen.HOME
-            query = ""
-            selectedApp = null
+            navigation.returnHome()
         }
     }
     LaunchedEffect(preferences.showDrawerSearch) {
-        if (!preferences.showDrawerSearch) query = ""
+        if (!preferences.showDrawerSearch) navigation.updateQuery("")
     }
     // Only nonblank input is debounced. Clearing search must restore the full
     // catalog immediately; filtering and sorting run off the UI thread.
@@ -184,8 +169,7 @@ fun MonolithScreen(
     }
     // A visible action sheet owns Back until it is dismissed.
     BackHandler(enabled = screen != Screen.HOME && selectedApp == null) {
-        screen = destinationOnBack(screen, settingsOrigin)
-        if (screen == Screen.HOME) query = ""
+        navigation.back()
     }
 
     MaterialTheme(colorScheme = darkColorScheme(
@@ -205,53 +189,53 @@ fun MonolithScreen(
                     loadError = loadError,
                     onRetry = onRetry,
                     onLaunch = launchAndReturnHome,
-                    onAppActions = { selectedApp = it },
-                    onAllApps = { screen = Screen.ALL_APPS; query = "" },
-                    onSettings = { settingsOrigin = Screen.HOME; screen = Screen.SETTINGS },
+                    onAppActions = navigation::showAppActions,
+                    onAllApps = navigation::openDrawer,
+                    onSettings = { navigation.openSettings(Screen.HOME) },
                     onMakeDefaultHome = onMakeDefaultHome
                 )
                 Screen.ALL_APPS -> DrawerScreen(
                     apps, visibleApps, drawerRequest, preferences, query, debouncedQuery,
                     loading, loadError, onRetry,
-                    onBack = { screen = Screen.HOME; query = "" },
-                    onSettings = { settingsOrigin = Screen.ALL_APPS; screen = Screen.SETTINGS },
-                    onQueryChange = { query = it },
+                    onBack = navigation::drawerBack,
+                    onSettings = { navigation.openSettings(Screen.ALL_APPS) },
+                    onQueryChange = navigation::updateQuery,
                     onPreferencesChange = onPreferencesChange,
                     launchAndReturnHome = launchAndReturnHome,
-                    onAppActions = { selectedApp = it }
+                    onAppActions = navigation::showAppActions
                 )
                 Screen.SETTINGS -> LauncherSettingsScreen(
                     preferences, hiddenApps, isDefaultHome, onPreferencesChange,
-                    onBack = { screen = destinationOnBack(Screen.SETTINGS, settingsOrigin) },
-                    onHome = { screen = Screen.HOME },
-                    onOrbitSettings = { orbitQuery = ""; screen = Screen.ORBIT_APPS },
-                    onHiddenSettings = { screen = Screen.HIDDEN_APPS },
-                    onClearHistory = { confirmClearLaunchHistory = true },
+                    onBack = navigation::settingsBack,
+                    onHome = navigation::settingsHome,
+                    onOrbitSettings = navigation::openOrbitSettings,
+                    onHiddenSettings = navigation::openHiddenSettings,
+                    onClearHistory = navigation::showHistoryConfirmation,
                     onMakeDefaultHome = onMakeDefaultHome
                 )
                 Screen.ORBIT_APPS -> OrbitSettingsScreen(
                     apps, hiddenApps, orbitFavorites, orbitQuery, orbitPinnedOnly,
-                    onQueryChange = { orbitQuery = it },
-                    onPinnedOnlyChange = { orbitPinnedOnly = it },
+                    onQueryChange = navigation::updateOrbitQuery,
+                    onPinnedOnlyChange = navigation::updatePinnedOnly,
                     onOrbitFavoritesChange = onOrbitFavoritesChange,
-                    onDone = { screen = Screen.SETTINGS }
+                    onDone = navigation::finishSettingsPage
                 )
                 Screen.HIDDEN_APPS -> HiddenAppsScreen(
                     apps, hiddenApps, onUnhideApp,
-                    onDone = { screen = Screen.SETTINGS }
+                    onDone = navigation::finishSettingsPage
                 )
             }
         }
 
-        if (confirmClearLaunchHistory) {
+        if (navigation.confirmClearLaunchHistory) {
             AlertDialog(
-                onDismissRequest = { confirmClearLaunchHistory = false },
+                onDismissRequest = { navigation.dismissHistoryConfirmation() },
                 title = { Text(stringResource(R.string.history_clear_title)) },
                 text = { Text(stringResource(R.string.history_clear_explanation)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            confirmClearLaunchHistory = false
+                            navigation.dismissHistoryConfirmation()
                             onClearLaunchHistory()
                         }
                     ) {
@@ -262,7 +246,7 @@ fun MonolithScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { confirmClearLaunchHistory = false }) {
+                    TextButton(onClick = { navigation.dismissHistoryConfirmation() }) {
                         Text(stringResource(R.string.cancel))
                     }
                 },
@@ -273,7 +257,7 @@ fun MonolithScreen(
         }
 
         selectedApp?.let { app ->
-            ModalBottomSheet(onDismissRequest = { selectedApp = null }, containerColor = Panel) {
+            ModalBottomSheet(onDismissRequest = { navigation.dismissAppActions() }, containerColor = Panel) {
                 Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
                     Text(app.label, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text(app.packageName, color = Muted, fontSize = 12.sp)
@@ -305,10 +289,10 @@ fun MonolithScreen(
                         modifier = Modifier.padding(start = 12.dp),
                         color = Muted, fontSize = 11.sp
                     )
-                    TextButton(onClick = { selectedApp = null; onAppInfo(app) }) {
+                    TextButton(onClick = { navigation.dismissAppActions(); onAppInfo(app) }) {
                         Text(stringResource(R.string.app_info))
                     }
-                    TextButton(onClick = { selectedApp = null; onHideApp(app) }) {
+                    TextButton(onClick = { navigation.dismissAppActions(); onHideApp(app) }) {
                         Text(stringResource(R.string.hide_app))
                     }
                 }
