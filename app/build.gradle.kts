@@ -1,3 +1,6 @@
+import org.gradle.api.tasks.Sync
+import org.gradle.api.tasks.testing.Test
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -86,4 +89,30 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("org.robolectric:robolectric:4.15.1")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Robolectric 4.15.1 resolves these two Android SDKs at runtime. Resolve them
+// through Gradle instead, so CI reuses the normal Maven Central dependency cache.
+// Keep separate configurations to avoid conflict resolution selecting just one SDK.
+val robolectricSdkVersions = listOf(
+    "14-robolectric-10818077-i7", // API 34
+    "15-robolectric-12650502-i7" // API 35
+)
+val robolectricSdkJars = robolectricSdkVersions.map { version ->
+    configurations.detachedConfiguration(
+        dependencies.create("org.robolectric:android-all-instrumented:$version")
+    ).apply { isTransitive = false }
+}
+val robolectricSdkDirectory = layout.buildDirectory.dir("robolectric-sdks")
+val prepareRobolectricSdkJars = tasks.register<Sync>("prepareRobolectricSdkJars") {
+    robolectricSdkJars.forEach { from(it) }
+    into(robolectricSdkDirectory)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(prepareRobolectricSdkJars)
+    inputs.dir(robolectricSdkDirectory)
+    systemProperty("robolectric.dependency.dir", robolectricSdkDirectory.get().asFile.absolutePath)
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
