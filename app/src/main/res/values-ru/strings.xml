@@ -92,4 +92,6 @@
     <string name="reference_move_up">Переместить %1$s выше</string>
     <string name="reference_move_down">Переместить %1$s ниже</string>
     <string name="reference_done">Готово</string>
+    <string name="app_task_shortcuts">Быстрые действия</string>
+    <string name="shortcut_launch_failed">Это действие больше недоступно</string>
 </resources>

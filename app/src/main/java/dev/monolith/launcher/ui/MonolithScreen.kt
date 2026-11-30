@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
@@ -37,7 +39,9 @@ fun MonolithScreen(
     onPreferencesChange: (LauncherPreferences) -> Unit,
     onHideApp: (LaunchableApp) -> Unit,
     onUnhideApp: (LaunchableApp) -> Unit,
-    onClearLaunchHistory: () -> Unit
+    onClearLaunchHistory: () -> Unit,
+    loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
+    onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> }
 ) {
     val navigation = rememberSaveable(saver = LauncherNavigation.saver) { LauncherNavigation() }
     var debouncedQuery by rememberSaveable { mutableStateOf("") }
@@ -141,6 +145,10 @@ fun MonolithScreen(
         }
 
         selectedApp?.let { app ->
+            var shortcuts by remember(app, isDefaultHome) { mutableStateOf(emptyList<AppTaskShortcut>()) }
+            LaunchedEffect(app, isDefaultHome) {
+                if (isDefaultHome) shortcuts = loadAppShortcuts(app)
+            }
             LauncherAppActionsSheet(
                 app = app,
                 orbitFavorites = orbitFavorites,
@@ -148,7 +156,12 @@ fun MonolithScreen(
                 onLaunch = launchAndReturnHome,
                 onAppInfo = onAppInfo,
                 onHideApp = onHideApp,
-                onDismiss = navigation::dismissAppActions
+                onDismiss = navigation::dismissAppActions,
+                shortcuts = shortcuts,
+                onLaunchShortcut = { shortcut ->
+                    navigation.returnHome()
+                    onLaunchShortcut(app, shortcut)
+                }
             )
         }
     }

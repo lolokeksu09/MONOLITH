@@ -92,4 +92,6 @@
     <string name="reference_move_up">Move %1$s up</string>
     <string name="reference_move_down">Move %1$s down</string>
     <string name="reference_done">Done</string>
+    <string name="app_task_shortcuts">Quick actions</string>
+    <string name="shortcut_launch_failed">This action is no longer available</string>
 </resources>
