@@ -116,13 +116,27 @@ internal class LauncherViewModel(
         _state.update { it.copy(launchStats = emptyMap()) }
     }
 
-    fun refreshApps() {
+    fun refreshApps() = refreshCatalog(null)
+
+    fun refreshChangedPackages(packages: Set<String>?) {
+        val current = _state.value
+        // If a scan is already pending, or the previous scan failed, a full
+        // scan is required: otherwise cancelling could lose an earlier change.
+        val scoped = packages?.takeIf {
+            it.isNotEmpty() && !current.loading && !current.loadError && refreshJob?.isActive != true
+        }
+        refreshCatalog(scoped)
+    }
+
+    private fun refreshCatalog(packages: Set<String>?) {
+        val previous = _state.value.apps
         refreshJob?.cancel()
         _state.update { it.copy(loading = true, loadError = false) }
         val revisionAtStart = statsRevision
         refreshJob = viewModelScope.launch {
             val result = try {
-                Result.success(repository.loadCatalog())
+                Result.success(if (packages == null) repository.loadCatalog()
+                    else repository.loadChangedPackages(previous, packages))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

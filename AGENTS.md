@@ -27,5 +27,6 @@ Follow the [Ventry CI efficiency standard](https://github.com/lolokeksu09/ventry
 ## Owner-approved development sequence (2026-11-30)
 
 - Follow [the current roadmap](docs/ROADMAP.md): repository cleanup and behavior-preserving architecture refactor first; existing defects and device acceptance second; Motorola-inspired independent features third.
+- Owner reported that signed v0.25.1-beta.561 works and explicitly instructed continuation with Motorola-inspired integration (2026-11-30 conversation). This authorizes Phase 3 development and beta delivery after CI, without representing independent or exhaustive hardware acceptance. All unobserved device checklist items remain open; the 1.0 stable gate and measured-performance requirements are unchanged.
 - Keep Activity as Android platform adapter, durable launcher state in lifecycle-aware ViewModel/StateFlow, local gesture and animation state in Compose. Split large UI files by responsibility without changing native icon fidelity or layout during phase 1.
 - Do not delete historical documents, branches or user data just because they are old. Consolidate current status and mark historical scope explicitly. Do not mix bug fixes or new features into an architecture-only patch unless required to preserve behavior.

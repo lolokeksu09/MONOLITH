@@ -32,3 +32,10 @@
 - This is **not a stable release**. Keep the stock launcher installed. **Install over** the currently signed MONOLITH to retain its app data; do not uninstall the old version first.
 
 See [combined Lenovo QA checklist](QA_COMBINED_PREVIEW_2026-11-17.md) and [device acceptance](DEVICE_ACCEPTANCE.md).
+
+## Next beta candidate — Phase 3A–3B
+
+- App-published quick actions in long-press menu when MONOLITH holds HOME role; no proprietary Motorola code.
+- Opt-in smart search with transliteration, initials and keyboard layout correction; alias-only matches require explicit tap.
+- Opt-in adaptive Orbit, retaining pins and hidden-app exclusions.
+- Later optimization and gesture PRs are not release claims until merged and included in a verified signed build. Detailed hardware checks remain open.

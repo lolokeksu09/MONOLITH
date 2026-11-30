@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         model = ViewModelProvider(this)[LauncherViewModel::class.java]
-        lifecycle.addObserver(PackageChangeObserver(this, AppIconCache::invalidate, model::refreshApps))
+        lifecycle.addObserver(PackageChangeObserver(this, AppIconCache::invalidate, model::refreshChangedPackages))
 
         setContent {
             val state by model.state.collectAsStateWithLifecycle()

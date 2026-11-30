@@ -1,5 +1,13 @@
 # Changelog
 
+## Next beta candidate — Phase 3A–3B
+
+- App-published quick actions in long-press menu when MONOLITH holds HOME role; no proprietary Motorola code.
+- Opt-in smart search with transliteration, initials and keyboard layout correction; alias-only matches require explicit tap.
+- Opt-in adaptive Orbit, retaining pins and hidden-app exclusions.
+- Later optimization and gesture PRs are not release claims until merged and included in a verified signed build. Detailed hardware checks remain open.
+
+
 ## v0.25.1-beta.561 — architecture and stabilization (2026-11-30)
 
 - PRs #63–#70: lifecycle-aware MVVM/StateFlow, repository boundary, navigation, shared UI and source/resource cleanup; existing data and app identity preserved.

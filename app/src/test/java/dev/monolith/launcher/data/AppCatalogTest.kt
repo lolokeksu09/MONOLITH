@@ -10,6 +10,18 @@ class AppCatalogTest {
         LaunchableApp("c", "Камера", "com.example.ru", "C")
     )
 
+    @Test fun packageSliceReplacesActivitiesAndLeavesUnrelatedAppsUntouched() {
+        val alpha = LaunchableApp("a/A", "Alpha", "a", "A")
+        val old = LaunchableApp("b/B", "Old", "b", "B")
+        val removed = LaunchableApp("c/C", "Removed", "c", "C")
+        val renamed = LaunchableApp("b/New", "Beta", "b", "New")
+        val unrelated = LaunchableApp("x/X", "Wrong package", "x", "X")
+        assertEquals(listOf(alpha, renamed), mergePackageCatalog(
+            listOf(old, removed, alpha), setOf("b", "c"), listOf(renamed, renamed, unrelated)
+        ))
+        assertEquals(listOf(alpha), mergePackageCatalog(listOf(alpha, old), setOf("b"), emptyList()))
+    }
+
     @Test fun emptyQueryReturnsEverything() {
         assertEquals(apps, filterApps(apps, "  "))
     }
