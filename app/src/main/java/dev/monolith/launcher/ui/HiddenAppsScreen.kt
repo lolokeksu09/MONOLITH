@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,5 +71,5 @@ internal fun HiddenAppsScreen(
         OutlinedButton(onClick = { onDone() }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings))
         }
-}
+    }
 }
