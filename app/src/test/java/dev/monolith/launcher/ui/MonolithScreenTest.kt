@@ -313,6 +313,41 @@ class MonolithScreenTest {
     }
 
     @Test
+    fun orbitWithoutMotionPreservesLaunchAndCollapseControls() {
+        val expanded = mutableStateOf(false)
+        val launched = mutableListOf<LaunchableApp>()
+        composeRule.setContent {
+            Box(Modifier.size(320.dp, 520.dp)) {
+                MinimalScene(
+                    now = java.time.LocalDateTime.of(2026, 11, 30, 12, 0),
+                    apps = listOf(appAlpha),
+                    iconStyle = AppIconStyle.ORIGINAL,
+                    orbitOpen = expanded.value,
+                    motionDuration = 0,
+                    onOpenOrbit = { expanded.value = true },
+                    onCloseOrbit = { expanded.value = false },
+                    onLaunch = { launched += it },
+                    onActions = {},
+                    onPlayPause = {},
+                    onNext = {}
+                )
+            }
+        }
+        val center = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription, "Orbit applications collapsed"
+        )
+        composeRule.onNode(center).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Alpha").performClick()
+        assertEquals(listOf(appAlpha), launched)
+        composeRule.onNodeWithText("Collapse orbit").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Collapse orbit").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Alpha").assertDoesNotExist()
+        composeRule.onNode(center).assertExists()
+    }
+
+    @Test
     fun longPressDragFromCollapseLaunchesSingleOrbitApp() {
         val launched = mutableListOf<LaunchableApp>()
         launchMonolith(apps = listOf(appAlpha), onLaunch = { launched += it })
