@@ -14,6 +14,8 @@ Updated 2026-11-30. **Latest production-signed candidate recorded in [device acc
 | 1D | Centralize navigation transitions and composition-owned state | Preserve nested Back, queries, modal lifetime and saved state; fresh CI |
 | 1E | Consolidate shared UI controls and palette | Preserve icon and visual contracts; fresh CI |
 | 1F | Inventory tracked sources/resources and existing Lint warnings; remove proven redundant code/config | No speculative deletion; fresh CI and review of evidence |
+| 1G | Separate display projections and modal presentation from root UI | Preserve filter identities, dispatcher, dialog actions and existing tests |
+| 1H | Remove confirmed unused localized resources and simplify preference editors | All Kotlin and XML references reviewed; existing storage contracts unchanged; fresh CI |
 | 2 | Reproduce and fix existing bugs, accessibility and interaction gaps; profile actual device | Exact signed or Preview APK and recorded device results |
 | 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Phase 2 accepted; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
 
@@ -27,7 +29,11 @@ Phase 1D introduces `LauncherNavigation`: one composition-owned state holder for
 
 Phase 1E merged via [PR #67](https://github.com/lolokeksu09/MONOLITH/pull/67), commit `fe4103d`; [CI #518](https://github.com/lolokeksu09/MONOLITH/actions/runs/46445693909) passed. Shared launcher-owned control buttons, search callbacks and palette preserve existing icon artwork.
 
-Phase 1F removes verified unused imports and retires the consumed PR #60 release exception; normal explicit main-branch release dispatch and signing remain intact. CI prints tracked source/resource/document paths and existing Lint XML findings without another Gradle invocation. Candidates require source and resource-reference review before deletion. Full repository cleanup remains open pending inventory evidence.
+Phase 1F removes verified unused imports and retires the consumed PR #60 release exception; normal explicit main-branch release dispatch and signing remain intact. CI prints tracked source/resource/document paths and existing Lint XML findings without another Gradle invocation. Candidates require source and resource-reference review before deletion. Merged via [PR #68](https://github.com/lolokeksu09/MONOLITH/pull/68), commit `b1bd941`; [CI #521](https://github.com/lolokeksu09/MONOLITH/actions/runs/46446938856) inventoried 74 tracked files in the scoped source/resource/document paths and reported 25 warnings.
+
+Phase 1G merged via [PR #69](https://github.com/lolokeksu09/MONOLITH/pull/69), commit `5f9ec3e`; [CI #522](https://github.com/lolokeksu09/MONOLITH/actions/runs/46447451400) passed. `LauncherContent` owns projections, `LauncherDialogs` owns modal presentation, and `MonolithScreen` coordinates navigation and effects.
+
+Phase 1H removes eight Lint-reported unused string IDs from both English and Russian resources after checking the complete inventoried Kotlin/XML source and test paths plus the two files added by PR #69. Four existing preference stores use the existing AndroidX KTX editor with the same asynchronous apply behavior, keys and value formats. Leave SDK/dependency upgrades, backup policy, plurals and bitmap API changes for separate review. CI pending; no claim of physical acceptance.
 
 Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
 
