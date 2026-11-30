@@ -2,7 +2,7 @@
 
 Target: Lenovo Legion Y70 with Motorola Android 16 firmware. For each check, record date, firmware, tested signed APK tag and pass/fail evidence. CI success is not device success.
 
-**Latest published production-signed candidate:** [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487), built from merge commit `2ce466624a1c17a8d27834f75dd0f4495038ed9b` on 2026-11-17. Its [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/44033324678) passed permanent-signature verification. **Exact installed build and device acceptance remain unverified.**
+**Latest published production-signed candidate (release metadata):** [v0.25.1-beta.497](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.497) (2026-11-17; source `70fd37dc`). GitHub lists `MONOLITH-0.25.1-beta.497-signed.apk` with SHA-256 `95683c31b8e52486d28d5f7e95ad51fd0d9abda381fb48d77c401a429c67d90c`. The current session verified release metadata, not the APK bytes or certificate independently. Physical acceptance remains open. **Exact installed build and device acceptance remain unverified.**
 
 **2026-11-12 screenshot-only checkpoint:** Four user-provided images show collapsed/expanded Orbit, All Apps and Settings. See [the screenshot QA evidence record](QA_0.20_SCREENSHOT_2026-11-12.md). This is a **partial visual rendering observation, not a hardware QA pass**: installed release identity, gestures, install-over, HOME recovery, TalkBack and actual responsiveness remain unverified. **All device-test checkboxes below remain open.**
 

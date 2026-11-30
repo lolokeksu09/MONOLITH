@@ -1,6 +1,6 @@
 # MONOLITH roadmap
 
-Updated 2026-11-30. **Latest production-signed candidate recorded in [device acceptance](DEVICE_ACCEPTANCE.md): [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487)** (2026-11-17, source `2ce4666`). Current Gradle version: `0.25.1-beta`. This is not a new release announcement; physical acceptance remains open.
+Updated 2026-11-30. **Latest published signed candidate:** [v0.25.1-beta.497](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.497) (2026-11-17; source `70fd37dc`). GitHub lists `MONOLITH-0.25.1-beta.497-signed.apk` with SHA-256 `95683c31b8e52486d28d5f7e95ad51fd0d9abda381fb48d77c401a429c67d90c`. The current session verified release metadata, not the APK bytes or certificate independently. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
 
 ## Current implementation plan
 
@@ -36,6 +36,17 @@ Phase 1G merged via [PR #69](https://github.com/lolokeksu09/MONOLITH/pull/69), c
 Phase 1H removes eight Lint-reported unused string IDs from both English and Russian resources after checking the complete inventoried Kotlin/XML source and test paths plus the two files added by PR #69. Four existing preference stores use the existing AndroidX KTX editor with the same asynchronous apply behavior, keys and value formats. Leave SDK/dependency upgrades, backup policy, plurals and bitmap API changes for separate review. Merged via [PR #70](https://github.com/lolokeksu09/MONOLITH/pull/70), commit `cb35716`; [CI #527](https://github.com/lolokeksu09/MONOLITH/actions/runs/46449198440) passed. Lint warnings fell from 25 to 12, including zero unused-resource findings. No claim of physical acceptance.
 
 ## Phase 1 closeout and Phase 2 stabilization
+
+### Stabilization progress (2026-11-30)
+
+- PRs #63–#70: lifecycle-aware MVVM/StateFlow, repository boundary, navigation, shared UI and source/resource cleanup; existing data and app identity preserved.
+- PRs #71–#76: reset HOME navigation/dialog/search state, reject stale icon cache writes, retain package invalidation during Activity stop/start, resolve Robolectric SDK artifacts through Gradle, disable exit-animation collapse input, and preserve repeated drawer-query result identity.
+- PR #77: bounded stable ranking for Orbit and Editorial.
+- PR #78: coalesce concurrent identical icon render requests without publishing stale generations.
+- PR #79: defer per-frame Orbit reads to layout/graphics layers and preserve interaction thresholds, including reduced motion.
+- PR #79 integrated head `4e8b8bd` passed [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46504616800); merged source `bd37299` has its own [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46505371148). No device timing or new production-signed release is claimed.
+
+The next delivery gate is a fresh main CI pass, an explicitly dispatched permanently signed beta, and physical-device acceptance. Phase 3 remains gated on that acceptance.
 
 Phase 1A–1H are merged. One Gradle app module remains appropriate; source ownership now separates Android entry point, lifecycle state, repository, persisted data, navigation, content projections, dialogs and screen components. Preserve the existing package and icon contract. Remaining Lint findings (8 version advisories, target API, backup rules, plurals, bitmap KTX) are tracked separately; no blanket suppression or unmeasured dependency upgrades.
 
