@@ -12,6 +12,8 @@ Updated 2026-11-30. **Latest production-signed candidate recorded in [device acc
 | 1B | Extract drawer, settings, Orbit and Editorial components; consolidate shared UI and remove proven dead code | Existing Compose tests and native icon guard; no visual redesign |
 | 1C | Isolate launcher repository from ViewModel and verify refresh/cancellation contracts | Existing preferences unchanged; regression tests and fresh CI |
 | 1D | Centralize navigation transitions and composition-owned state | Preserve nested Back, queries, modal lifetime and saved state; fresh CI |
+| 1E | Consolidate shared UI controls and palette | Preserve icon and visual contracts; fresh CI |
+| 1F | Inventory tracked sources/resources and existing Lint warnings; remove proven redundant code/config | No speculative deletion; fresh CI and review of evidence |
 | 2 | Reproduce and fix existing bugs, accessibility and interaction gaps; profile actual device | Exact signed or Preview APK and recorded device results |
 | 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Phase 2 accepted; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
 
@@ -21,7 +23,11 @@ Phase 1B extracts `DrawerScreen`, `LauncherSettingsScreen`, `OrbitSettingsScreen
 
 Phase 1C introduces `LauncherRepository` and its Android implementation, delegating catalog and existing preference stores without changing their schema. ViewModel retains coroutine ownership, cancellation and stale-history protection. New regression tests cover failed/successful launches, failed refresh and retry, cleared history during refresh, and replacement of a cancelled refresh. Merged via [PR #65](https://github.com/lolokeksu09/MONOLITH/pull/65), commit `329d09d`; [CI #512](https://github.com/lolokeksu09/MONOLITH/actions/runs/46442632287) passed.
 
-Phase 1D introduces `LauncherNavigation`: one composition-owned state holder for routes, search inputs and dialogs, with a Saver for the previous saveable fields. App-action selection remains transient; no preference migration. Five focused regression tests cover route, query and restoration contracts; CI pending.
+Phase 1D introduces `LauncherNavigation`: one composition-owned state holder for routes, search inputs and dialogs, with a Saver for the previous saveable fields. App-action selection remains transient; no preference migration. Five focused regression tests cover route, query and restoration contracts. Merged via [PR #66](https://github.com/lolokeksu09/MONOLITH/pull/66), commit `a2ae688`; [CI #515](https://github.com/lolokeksu09/MONOLITH/actions/runs/46444944372) passed.
+
+Phase 1E merged via [PR #67](https://github.com/lolokeksu09/MONOLITH/pull/67), commit `fe4103d`; [CI #518](https://github.com/lolokeksu09/MONOLITH/actions/runs/46445693909) passed. Shared launcher-owned control buttons, search callbacks and palette preserve existing icon artwork.
+
+Phase 1F removes verified unused imports and retires the consumed PR #60 release exception; normal explicit main-branch release dispatch and signing remain intact. CI prints tracked source/resource/document paths and existing Lint XML findings without another Gradle invocation. Candidates require source and resource-reference review before deletion. Full repository cleanup remains open pending inventory evidence.
 
 Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
 
