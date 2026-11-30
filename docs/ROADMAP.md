@@ -1,8 +1,21 @@
 # MONOLITH roadmap
 
-Updated 2026-11-17. **Current signed beta: [v0.24.0-beta.463](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.24.0-beta.463)** from main commit `62eb199cb43e927c1f6dcca6633a15b693244ab8`; [PR #54](https://github.com/lolokeksu09/MONOLITH/pull/54) contains unreleased phone enhancements. Physical Lenovo/Motorola acceptance is not yet recorded.
+Updated 2026-11-30. **Latest production-signed candidate recorded in [device acceptance](DEVICE_ACCEPTANCE.md): [v0.25.0-beta.487](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.0-beta.487)** (2026-11-17, source `2ce4666`). Current Gradle version: `0.25.1-beta`. This is not a new release announcement; physical acceptance remains open.
 
 ## Current implementation plan
+
+**Owner-approved sequence (2026-11-30):** do not mix these phases in the same patch.
+
+| Phase | Scope | Gate |
+| --- | --- | --- |
+| 1A | Repository status cleanup and lifecycle-aware MVVM foundation; keep existing HOME and storage | Existing behavior and preference keys unchanged; fresh CI |
+| 1B | Extract drawer, settings, Orbit and Editorial components; consolidate shared UI and remove proven dead code | Existing Compose tests and native icon guard; no visual redesign |
+| 2 | Reproduce and fix existing bugs, accessibility and interaction gaps; profile actual device | Exact signed or Preview APK and recorded device results |
+| 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Phase 2 accepted; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
+
+Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
+
+The historical plans below remain useful as evidence and must not be interpreted as current release status.
 
 [One-handed launch and delivery plan, 2026-11-17](PLAN_ONE_HANDED_2026-11-17.md) defines real code paths and tests, release gates, and explicitly deferred ideas.
 
@@ -58,7 +71,7 @@ The authoritative scope, REQ-ID registry, decisions and evidence states live in 
 - Separate draft [PR #38](https://github.com/lolokeksu09/MONOLITH/pull/38) remains open, but its partial-Orbit geometry changes were integrated through PR #39. Treat it as already incorporated, not additional release scope.
 - **Not validated:** signed install-over on an actual device, visual fidelity, real gestures, motion performance, TalkBack and HOME recovery.
 
-## Next work — verification first
+## Historical verification priorities (superseded by current implementation sequence)
 
 1. **P0 device reliability:** test the exact `v0.20.0-beta.428` signed APK on Lenovo Legion Y70 / Motorola Android 16; record install-over continuity, app launch, saved data, HOME role and stock-launcher recovery. Follow [device acceptance](DEVICE_ACCEPTANCE.md).
 2. **P0 visual reference acceptance:** compare Minimal, Orbit open/close, Editorial and All Apps against the supplied clip on the actual device; record screenshots/short videos and conditions before proposing further code changes.
