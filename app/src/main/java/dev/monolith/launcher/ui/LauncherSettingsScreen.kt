@@ -24,7 +24,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -34,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -68,17 +66,13 @@ internal fun LauncherSettingsScreen(
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(
-                onClick = { onBack() },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.settings_back),
-                    tint = Foreground,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+            LauncherControlButton(
+                icon = R.drawable.ic_arrow_back,
+                description = stringResource(R.string.settings_back),
+                onClick = onBack,
+                iconModifier = Modifier.size(22.dp),
+                tint = Foreground
+            )
             Spacer(Modifier.width(3.dp))
             Text(
                 stringResource(R.string.settings),
