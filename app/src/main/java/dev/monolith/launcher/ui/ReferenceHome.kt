@@ -170,7 +170,8 @@ fun ReferenceHome(
                     iconStyle = iconStyle,
                     orbitOpen = orbitOpen,
                     motionDuration = motionDuration,
-                    onToggleOrbit = { orbitOpen = !orbitOpen },
+                    onOpenOrbit = { orbitOpen = true },
+                    onCloseOrbit = { orbitOpen = false },
                     onLaunch = openApp,
                     onActions = { app ->
                         orbitOpen = false
