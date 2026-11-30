@@ -78,6 +78,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.2")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     // Compose UI tests run as local unit tests under Robolectric; no emulator is needed.
