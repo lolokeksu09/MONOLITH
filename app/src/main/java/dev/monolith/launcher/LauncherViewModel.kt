@@ -3,26 +3,21 @@ package dev.monolith.launcher
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import dev.monolith.launcher.data.AppCatalog
-import dev.monolith.launcher.data.HiddenAppsStore
 import dev.monolith.launcher.data.LaunchStats
-import dev.monolith.launcher.data.LaunchStatsStore
+import dev.monolith.launcher.data.AndroidLauncherRepository
+import dev.monolith.launcher.data.LauncherRepository
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LauncherPreferences
-import dev.monolith.launcher.data.LauncherSettingsStore
-import dev.monolith.launcher.data.OrbitFavoritesStore
 import dev.monolith.launcher.data.hideApp
 import dev.monolith.launcher.data.normalizeOrbitFavorites
 import dev.monolith.launcher.data.unhideApp
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * A background catalog refresh may have captured stats before a successful app
@@ -49,19 +44,20 @@ internal data class LauncherUiState(
 )
 
 /** Owns launcher data and refresh jobs; HOME role, intents and UI effects stay in Activity. */
-internal class LauncherViewModel(application: Application) : AndroidViewModel(application) {
-    private val catalog = AppCatalog(application)
-    private val settingsStore = LauncherSettingsStore(application)
-    private val statsStore = LaunchStatsStore(application)
-    private val hiddenStore = HiddenAppsStore(application)
-    private val orbitStore = OrbitFavoritesStore(application)
+internal class LauncherViewModel(
+    application: Application,
+    private val repository: LauncherRepository
+) : AndroidViewModel(application) {
+    constructor(application: Application) : this(application, AndroidLauncherRepository(application))
 
     private val _state = MutableStateFlow(
-        LauncherUiState(
-            preferences = settingsStore.read(),
-            hiddenApps = hiddenStore.read(),
-            orbitFavorites = orbitStore.read()
-        )
+        repository.readSettings().let { stored ->
+            LauncherUiState(
+                preferences = stored.preferences,
+                hiddenApps = stored.hiddenApps,
+                orbitFavorites = stored.orbitFavorites
+            )
+        }
     )
     val state: StateFlow<LauncherUiState> = _state.asStateFlow()
 
@@ -70,8 +66,7 @@ internal class LauncherViewModel(application: Application) : AndroidViewModel(ap
     private var statsRevision = 0L
 
     fun launchApp(app: LaunchableApp): Boolean {
-        if (!catalog.launch(app)) return false
-        val next = statsStore.record(app.id)
+        val next = repository.launchApp(app) ?: return false
         statsRevision++
         _state.update { it.copy(launchStats = it.launchStats + (app.id to next)) }
         return true
@@ -79,12 +74,12 @@ internal class LauncherViewModel(application: Application) : AndroidViewModel(ap
 
     fun setOrbitFavorites(ids: List<String>) {
         val normalized = normalizeOrbitFavorites(ids)
-        orbitStore.write(normalized)
+        repository.writeOrbitFavorites(normalized)
         _state.update { it.copy(orbitFavorites = normalized) }
     }
 
     fun setPreferences(next: LauncherPreferences) {
-        settingsStore.write(next)
+        repository.writePreferences(next)
         _state.update { it.copy(preferences = next) }
     }
 
@@ -92,7 +87,7 @@ internal class LauncherViewModel(application: Application) : AndroidViewModel(ap
         val current = _state.value.hiddenApps
         val next = hideApp(current, app.id)
         if (next != current) {
-            hiddenStore.write(next)
+            repository.writeHiddenApps(next)
             _state.update { it.copy(hiddenApps = next) }
         }
     }
@@ -101,13 +96,13 @@ internal class LauncherViewModel(application: Application) : AndroidViewModel(ap
         val current = _state.value.hiddenApps
         val next = unhideApp(current, app.id)
         if (next != current) {
-            hiddenStore.write(next)
+            repository.writeHiddenApps(next)
             _state.update { it.copy(hiddenApps = next) }
         }
     }
 
     fun clearLaunchHistory() {
-        statsStore.clear()
+        repository.clearLaunchHistory()
         statsRevision++
         _state.update { it.copy(launchStats = emptyMap()) }
     }
@@ -117,15 +112,12 @@ internal class LauncherViewModel(application: Application) : AndroidViewModel(ap
         _state.update { it.copy(loading = true, loadError = false) }
         val revisionAtStart = statsRevision
         refreshJob = viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    val refreshedApps = catalog.load()
-                    Result.success(refreshedApps to statsStore.read(refreshedApps))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Result.failure(e)
-                }
+            val result = try {
+                Result.success(repository.loadCatalog())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
             }
             result.fold(
                 onSuccess = { (refreshedApps, refreshedStats) ->
