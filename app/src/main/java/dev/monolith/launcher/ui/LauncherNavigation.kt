@@ -69,7 +69,7 @@ internal class LauncherNavigation(
     }
 
     fun settingsBack() { screen = destinationOnBack(Screen.SETTINGS, settingsOrigin) }
-    fun settingsHome() { screen = Screen.HOME }
+    fun settingsHome() { returnHome() }
     fun finishSettingsPage() { screen = Screen.SETTINGS }
 
     fun drawerBack() {
@@ -80,6 +80,7 @@ internal class LauncherNavigation(
     fun returnHome() {
         drawerBack()
         selectedApp = null
+        confirmClearLaunchHistory = false
     }
 
     fun showAppActions(app: LaunchableApp) { selectedApp = app }
