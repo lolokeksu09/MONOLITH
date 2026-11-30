@@ -13,6 +13,10 @@ Updated 2026-11-30. **Latest production-signed candidate recorded in [device acc
 | 2 | Reproduce and fix existing bugs, accessibility and interaction gaps; profile actual device | Exact signed or Preview APK and recorded device results |
 | 3 | Evaluate Motorola Launcher mechanisms and independently implement useful features | Phase 2 accepted; no privileged Quickstep/SystemUI replacement; benchmark new algorithms |
 
+Phase 1A merged through [PR #63](https://github.com/lolokeksu09/MONOLITH/pull/63), commit `f77880b1`; [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46434505944) passed unit tests, Lint, Preview identity, icon guard and disposable signing. Physical acceptance remains open.
+
+Phase 1B extracts `DrawerScreen`, `LauncherSettingsScreen`, `OrbitSettingsScreen`, `HiddenAppsScreen`, `MinimalScene`, `EditorialScene`, and `ReferencePhoneLayout` with unchanged icon tile/Orbit bodies. `MonolithScreen` coordinates navigation and dialog state; `ReferenceHome` owns HOME page state and scene transitions. Verification of this new revision remains pending.
+
 Phase 1A introduces `LauncherViewModel` and immutable `LauncherUiState` / StateFlow. Activity remains the platform adapter for HOME role, intents, receiver and user messages; Compose keeps local navigation and animation state. Existing SharedPreferences keys remain unchanged. Preserve one Gradle module until a real dependency boundary justifies more. Rust JNI and SQLite belong to later measured and scoped work, not an incidental migration in this refactor.
 
 The historical plans below remain useful as evidence and must not be interpreted as current release status.
