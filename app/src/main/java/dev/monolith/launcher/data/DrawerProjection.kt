@@ -18,7 +18,12 @@ data class DrawerProjectionRequest(
     val locale: Locale
 )
 
-data class DrawerProjectionResult(
+/**
+ * A completion belongs to one request generation. Keep reference equality:
+ * snapshot state must publish a new completion even when its request inputs
+ * and projected apps equal those of an earlier, retained completion.
+ */
+class DrawerProjectionResult(
     val request: DrawerProjectionRequest,
     val apps: List<LaunchableApp>
 )
