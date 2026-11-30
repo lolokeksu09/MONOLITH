@@ -43,8 +43,8 @@ def section(source: str, start: str, end: str, context: str) -> str:
 
 def main() -> int:
     cache = content(UI / "AppIconCache.kt")
-    drawer = content(UI / "MonolithScreen.kt")
-    home = content(UI / "ReferenceHome.kt")
+    drawer = content(UI / "DrawerScreen.kt")
+    home = content(UI / "MinimalScene.kt")
 
     for snippet in (
         "context.packageManager.getActivityIcon(",
@@ -56,7 +56,7 @@ def main() -> int:
     require(home, "rememberAppIcon(apps[index], iconStyle)", "Orbit source artwork")
 
     tile = section(
-        drawer, "private fun DrawerAppTile(", "\n@Composable\nprivate fun SortPicker(",
+        drawer, "private fun DrawerAppTile(", "\n@Composable\ninternal fun SortPicker(",
         "All Apps app icon tile"
     )
     orbit = section(
