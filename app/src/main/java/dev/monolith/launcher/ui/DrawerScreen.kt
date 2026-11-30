@@ -1,9 +1,7 @@
 package dev.monolith.launcher.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -28,44 +26,27 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -75,7 +56,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -88,24 +68,9 @@ import dev.monolith.launcher.R
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.DrawerSearchPosition
 import dev.monolith.launcher.data.DrawerProjectionRequest
-import dev.monolith.launcher.data.DrawerProjectionResult
-import dev.monolith.launcher.data.projectDrawerApps
-import dev.monolith.launcher.data.matchingDrawerApps
 import dev.monolith.launcher.data.AppSort
 import dev.monolith.launcher.data.LaunchableApp
-import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
-import dev.monolith.launcher.data.chooseReferenceApps
-import dev.monolith.launcher.data.chooseRecentlyOpenedApps
-import dev.monolith.launcher.data.filterApps
-import dev.monolith.launcher.data.filterHiddenApps
-import dev.monolith.launcher.data.ORBIT_CAPACITY
-import dev.monolith.launcher.data.moveOrbitFavorite
-import dev.monolith.launcher.data.toggleOrbitFavorite
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 internal fun DrawerScreen(
@@ -125,6 +90,7 @@ internal fun DrawerScreen(
     launchAndReturnHome: (LaunchableApp) -> Unit,
     onAppActions: (LaunchableApp) -> Unit
 ) {
+    val latestOnBack by rememberUpdatedState(onBack)
     val gridState = rememberLazyGridState()
     LaunchedEffect(drawerRequest, preferences.drawerColumns) {
         gridState.scrollToItem(0)
@@ -146,7 +112,7 @@ internal fun DrawerScreen(
                         change.consume()
                     },
                     onDragEnd = {
-                        if (dy > 80.dp.toPx()) { onBack() }
+                        if (dy > 80.dp.toPx()) { latestOnBack() }
                         dy = 0f
                     },
                     onDragCancel = { dy = 0f }
