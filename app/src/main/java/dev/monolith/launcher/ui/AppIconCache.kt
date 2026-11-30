@@ -57,7 +57,7 @@ object AppIconCache {
     private val packageRevisions = mutableStateMapOf<String, Int>()
 
     internal fun revisionFor(packageName: String?): Pair<Int, Int> =
-        revision to (packageRevisions[packageName] ?: 0)
+        revision to (packageName?.let { packageRevisions[it] } ?: 0)
 
     fun load(
         context: Context,

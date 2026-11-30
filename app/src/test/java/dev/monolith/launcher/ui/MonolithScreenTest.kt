@@ -881,14 +881,16 @@ class MonolithScreenTest {
 
         // The whole settings row is an accessible switch, not a tiny hit target.
         composeRule.onNode(
-            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and
+                hasText("Show search bar in app drawer")
         ).assertExists()
         composeRule.onNodeWithText("Show search bar in app drawer").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertFalse(currentPreferences.value.showDrawerSearch)
         composeRule.onNodeWithText("Search bar position").assertDoesNotExist()
+        composeRule.onNodeWithText("Smart app search").assertDoesNotExist()
 
-        composeRule.onNodeWithText("Show search bar in app drawer").performClick()
+        composeRule.onNodeWithText("Show search bar in app drawer").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertTrue(currentPreferences.value.showDrawerSearch)
         composeRule.onNodeWithText("Search bar position").assertExists()
