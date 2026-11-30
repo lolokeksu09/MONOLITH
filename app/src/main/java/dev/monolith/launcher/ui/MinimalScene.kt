@@ -74,7 +74,8 @@ internal fun MinimalScene(
     iconStyle: AppIconStyle,
     orbitOpen: Boolean,
     motionDuration: Int,
-    onToggleOrbit: () -> Unit,
+    onOpenOrbit: () -> Unit,
+    onCloseOrbit: () -> Unit,
     onLaunch: (LaunchableApp) -> Unit,
     onActions: (LaunchableApp) -> Unit,
     onPlayPause: () -> Unit,
@@ -96,6 +97,7 @@ internal fun MinimalScene(
     // Drag selection is transient: neither app order nor user settings change.
     var draggedOrbitIndex by remember(orbitOpen, apps) { mutableStateOf<Int?>(null) }
     val latestOrbitProgress by rememberUpdatedState(orbitProgress)
+    val latestOrbitOpen by rememberUpdatedState(orbitOpen)
     val latestLaunch by rememberUpdatedState(onLaunch)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Ink)) {
@@ -115,7 +117,7 @@ internal fun MinimalScene(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClickLabel = dismissLabel,
-                        onClick = onToggleOrbit
+                        onClick = onCloseOrbit
                     )
                     .semantics { contentDescription = dismissLabel }
             )
@@ -212,8 +214,8 @@ internal fun MinimalScene(
                                 role = Role.Button
                             }
                             .combinedClickable(
-                                onClick = onToggleOrbit,
-                                onLongClick = onToggleOrbit,
+                                onClick = onOpenOrbit,
+                                onLongClick = onOpenOrbit,
                                 onClickLabel = orbitToggleLabel,
                                 onLongClickLabel = orbitToggleLabel
                             ),
@@ -252,7 +254,7 @@ internal fun MinimalScene(
                     modifier = Modifier.semantics {
                         stateDescription = orbitStateDescription
                         role = Role.Button
-                    }.clickable(enabled = orbitOpen, onClick = onToggleOrbit)
+                    }.clickable(enabled = orbitOpen, onClick = onCloseOrbit)
                         // Optional one-stroke selection starts ONLY after a long
                         // press on the existing Collapse control. Ordinary taps,
                         // Orbit icons, and Android HOME swipes remain independent.
@@ -273,13 +275,13 @@ internal fun MinimalScene(
                                             176f,
                                         orbitScale = orbitScale,
                                         progress = latestOrbitProgress,
-                                        expanded = orbitOpen
+                                        expanded = latestOrbitOpen
                                     )
                                 },
                                 onDragEnd = {
                                     val index = draggedOrbitIndex
                                     draggedOrbitIndex = null
-                                    if (orbitHitTargetsEnabled(orbitOpen, latestOrbitProgress)) {
+                                    if (orbitHitTargetsEnabled(latestOrbitOpen, latestOrbitProgress)) {
                                         index?.let { apps.getOrNull(it) }?.let(latestLaunch)
                                     }
                                 },
