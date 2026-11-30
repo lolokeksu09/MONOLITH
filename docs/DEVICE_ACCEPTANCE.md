@@ -2,9 +2,19 @@
 
 Target: Lenovo Legion Y70 with Motorola Android 16 firmware. For each check, record date, firmware, tested signed APK tag and pass/fail evidence. CI success is not device success.
 
-**Latest published production-signed candidate (release metadata):** [v0.25.1-beta.497](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.497) (2026-11-17; source `70fd37dc`). GitHub lists `MONOLITH-0.25.1-beta.497-signed.apk` with SHA-256 `95683c31b8e52486d28d5f7e95ad51fd0d9abda381fb48d77c401a429c67d90c`. The current session verified release metadata, not the APK bytes or certificate independently. Physical acceptance remains open. **Exact installed build and device acceptance remain unverified.**
+**Latest published production-signed candidate (release metadata):** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. **Exact installed build and device acceptance remain unverified.**
 
 **2026-11-12 screenshot-only checkpoint:** Four user-provided images show collapsed/expanded Orbit, All Apps and Settings. See [the screenshot QA evidence record](QA_0.20_SCREENSHOT_2026-11-12.md). This is a **partial visual rendering observation, not a hardware QA pass**: installed release identity, gestures, install-over, HOME recovery, TalkBack and actual responsiveness remain unverified. **All device-test checkboxes below remain open.**
+
+## 2026-11-30 — v0.25.1-beta.561 acceptance gate (NOT RUN)
+
+- [ ] Verify installed production package version `0.25.1-beta.561`, versionCode `10561`, and same-signer install-over without uninstalling; verify favorites, hidden apps and settings survive.
+- [ ] Verify HOME role, repeated HOME/Back navigation, stock launcher recovery, dismissal of confirmation dialogs and stale search reset.
+- [ ] Rapidly type/clear/repeat a drawer query; check all sort modes, hidden apps and icon refresh after package updates while HOME is stopped.
+- [ ] Open/close Orbit repeatedly with normal and reduced motion; test launch, cancel, drag, long press and no accidental tap during exit.
+- [ ] Check Original/Mono/INK, Minimal and Editorial visual fidelity, TalkBack and larger fonts; compare frame timing under matching conditions before claiming speedup.
+
+Use the existing read-only evidence collector `bash scripts/collect-device-acceptance.sh production /path/to/report.txt --launch` with an authorized ADB target. Manual interaction checks remain separate. No phone connection or physical observations were available for this record.
 
 ## 2026-11-17 screenshot follow-up — INK and HOME status (open device checks)
 
