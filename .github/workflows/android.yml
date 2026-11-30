@@ -38,6 +38,36 @@ jobs:
           set -euo pipefail
           gradle --no-daemon --build-cache --console=plain :app:assembleDebug
           gradle --no-daemon --no-build-cache --console=plain :app:testDebugUnitTest :app:lintDebug
+      - name: Inventory tracked source and Android Lint findings
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections
+          import pathlib
+          import subprocess
+          import xml.etree.ElementTree as ET
+
+          files = subprocess.check_output(
+              ["git", "ls-files", "-z", "--", "app/src", "docs", "scripts", ".github/workflows"],
+          ).decode("utf-8").split("\0")
+          files = sorted(path for path in files if path)
+          print("Tracked source/resource/document files:", len(files))
+          for path in files:
+              print(path)
+          report = pathlib.Path("app/build/reports/lint-results-debug.xml")
+          if not report.is_file():
+              raise SystemExit("Expected XML report from lintDebug is missing")
+          issues = ET.parse(report).getroot().findall("issue")
+          print("Lint findings by rule:", dict(sorted(collections.Counter(
+              issue.get("id", "unknown") for issue in issues
+          ).items())))
+          for issue in issues:
+              locations = [f"{loc.get('file', '')}:{loc.get('line', '')}"
+                           for loc in issue.findall("location")]
+              print(issue.get("id"), issue.get("severity"), " | ".join(locations),
+                    issue.get("message", ""))
+          print("Unused resource warnings are review candidates, not deletion authorization.")
+          PY
       - name: Enforce isolated Preview APK identity
         shell: bash
         run: |
@@ -76,17 +106,9 @@ jobs:
 
   signed-release:
     needs: verify
-    # User-authorized beta release for merging integration PR #60; all other
-    # releases retain the explicit workflow_dispatch main-branch gate.
-    # Never run the signing job for an open/updated pull request.
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'pull_request' &&
-       github.event.action == 'closed' &&
-       github.event.pull_request.merged == true &&
-       github.event.pull_request.number == 60 &&
-       github.event.pull_request.base.ref == 'main' &&
-       github.ref == 'refs/heads/main')
+    # PR #60's one-time release authorization was consumed on 2026-11-17.
+    # Future production signing requires an explicit main-branch dispatch.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
