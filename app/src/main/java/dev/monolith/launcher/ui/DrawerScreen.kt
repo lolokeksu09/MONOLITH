@@ -97,7 +97,7 @@ internal fun DrawerScreen(
     }
     Column(
         modifier = Modifier.fillMaxSize()
-            .background(Color.Black)
+            .background(Background)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .imePadding()
             .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -121,16 +121,12 @@ internal fun DrawerScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            TextButton(
-                onClick = { onBack() },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.back_home),
-                    tint = Foreground
-                )
-            }
+            LauncherControlButton(
+                icon = R.drawable.ic_arrow_back,
+                description = stringResource(R.string.back_home),
+                onClick = onBack,
+                tint = Foreground
+            )
             // Keep the screen title on one line to restore
             // usable vertical space without shrinking touch targets.
             Text(
@@ -143,32 +139,26 @@ internal fun DrawerScreen(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            TextButton(
-                onClick = {
-                    onSettings()
-                },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_settings),
-                    contentDescription = stringResource(R.string.settings),
-                    tint = Muted
-                )
-            }
+            LauncherControlButton(
+                icon = R.drawable.ic_settings,
+                description = stringResource(R.string.settings),
+                onClick = onSettings,
+                tint = Muted
+            )
         }
         Spacer(Modifier.height(8.dp))
         val bottomSearch = preferences.drawerSearchPosition ==
             DrawerSearchPosition.BOTTOM
+        val launchUniqueSearchMatch: () -> Unit = {
+            singleDrawerImeMatch(
+                query, debouncedQuery, preferences.showDrawerSearch, visibleApps
+            )?.let(launchAndReturnHome)
+        }
         if (preferences.showDrawerSearch && !bottomSearch) {
             DrawerSearchField(
                 query = query,
-                onQueryChange = { onQueryChange(it) },
-                onSearch = {
-                    singleDrawerImeMatch(
-                        query, debouncedQuery, preferences.showDrawerSearch,
-                        visibleApps
-                    )?.let(launchAndReturnHome)
-                }
+                onQueryChange = onQueryChange,
+                onSearch = launchUniqueSearchMatch
             )
         }
         Spacer(Modifier.height(9.dp))
@@ -249,13 +239,8 @@ internal fun DrawerScreen(
             Spacer(Modifier.height(9.dp))
             DrawerSearchField(
                 query = query,
-                onQueryChange = { onQueryChange(it) },
-                onSearch = {
-                    singleDrawerImeMatch(
-                        query, debouncedQuery, preferences.showDrawerSearch,
-                        visibleApps
-                    )?.let(launchAndReturnHome)
-                }
+                onQueryChange = onQueryChange,
+                onSearch = launchUniqueSearchMatch
             )
         }
     }
@@ -282,13 +267,7 @@ private fun DrawerSearchField(
                 contentDescription = null, modifier = Modifier.size(20.dp))
         },
         trailingIcon = if (query.isEmpty()) null else ({
-            TextButton(onClick = { onQueryChange("") }, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    painterResource(R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.drawer_clear_search),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            ClearSearchButton(onClear = { onQueryChange("") })
         }),
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
