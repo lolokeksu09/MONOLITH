@@ -181,6 +181,27 @@ class AppIconCacheInkFallbackTest {
         }
     }
 
+    @Test fun unrelatedInvalidationDoesNotDiscardRenderingOrChangeItsRevision() {
+        val app = LaunchableApp("test.render/Activity", "Render", "test.render", "Activity")
+        val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        AppIconCache.invalidate(null)
+        try {
+            val before = AppIconCache.revisionFor(app.packageName)
+            assertSame(bitmap, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                AppIconCache.invalidate("test.unrelated")
+                assertEquals(before, AppIconCache.revisionFor(app.packageName))
+                bitmap
+            })
+            assertSame(bitmap, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                error("Unrelated invalidation must preserve the rendered bitmap")
+            })
+            AppIconCache.invalidate(app.packageName)
+            assertTrue(before != AppIconCache.revisionFor(app.packageName))
+        } finally {
+            AppIconCache.invalidate(null)
+        }
+    }
+
     @Test fun failedRenderDoesNotPreventRetry() {
         val app = LaunchableApp("test.retry/Activity", "Retry", "test.retry", "Activity")
         val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)

@@ -88,7 +88,9 @@ fun MonolithScreen(
     )) {
         Surface(modifier = Modifier.fillMaxSize(), color = Background) {
             when (screen) {
-                Screen.HOME -> ReferenceHome(
+                Screen.HOME -> {
+                    WarmDrawerIcons(content.visibleApps.orEmpty(), preferences.appIconStyle)
+                    ReferenceHome(
                     apps = content.referenceApps,
                     editorialApps = content.editorialApps,
                     editorialIsRecent = content.editorialIsRecent,
@@ -103,7 +105,8 @@ fun MonolithScreen(
                     onAllApps = navigation::openDrawer,
                     onSettings = { navigation.openSettings(Screen.HOME) },
                     onMakeDefaultHome = onMakeDefaultHome
-                )
+                    )
+                }
                 Screen.ALL_APPS -> DrawerScreen(
                     apps, content.visibleApps, content.drawerRequest, preferences, query, debouncedQuery,
                     loading, loadError, onRetry,

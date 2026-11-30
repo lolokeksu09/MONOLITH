@@ -19,6 +19,8 @@ internal data class LauncherCatalogSnapshot(
 internal interface LauncherRepository {
     fun readSettings(): LauncherStoredSettings
     suspend fun loadCatalog(): LauncherCatalogSnapshot
+    suspend fun loadChangedPackages(previous: List<LaunchableApp>, packages: Set<String>): LauncherCatalogSnapshot =
+        loadCatalog()
     /** Null indicates a failed launch; failed launches must not record history. */
     fun launchApp(app: LaunchableApp): LaunchStats?
     suspend fun loadAppShortcuts(app: LaunchableApp): List<AppTaskShortcut> = emptyList()
@@ -49,6 +51,19 @@ internal class AndroidLauncherRepository(context: Context) : LauncherRepository 
         val apps = catalog.load()
         LauncherCatalogSnapshot(apps, stats.read(apps))
     }
+
+    override suspend fun loadChangedPackages(previous: List<LaunchableApp>, packages: Set<String>): LauncherCatalogSnapshot =
+        withContext(Dispatchers.IO) {
+            val apps = try {
+                val changed = packages.flatMap { catalog.load(it) }
+                mergePackageCatalog(previous, packages, changed)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                catalog.load()
+            }
+            LauncherCatalogSnapshot(apps, stats.read(apps))
+        }
 
     override fun launchApp(app: LaunchableApp): LaunchStats? =
         if (catalog.launch(app)) stats.record(app.id) else null

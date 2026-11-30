@@ -14,6 +14,9 @@ import android.util.LruCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -44,11 +47,17 @@ object AppIconCache {
 
     // Guarded by the same monitor as cache entries; render work stays outside it.
     private var cacheGeneration = 0L
-    private class RenderFlight(val generation: Long, val task: FutureTask<Bitmap?>)
+    private val packageGenerations = mutableMapOf<String, Long>()
+    private class RenderFlight(val generation: Long, val packageGeneration: Long,
+        val packageName: String, val task: FutureTask<Bitmap?>)
     private val inFlight = mutableMapOf<String, RenderFlight>()
 
     var revision by mutableIntStateOf(0)
         private set
+    private val packageRevisions = mutableStateMapOf<String, Int>()
+
+    internal fun revisionFor(packageName: String?): Pair<Int, Int> =
+        revision to (packageName?.let { packageRevisions[it] } ?: 0)
 
     fun load(
         context: Context,
@@ -86,7 +95,8 @@ object AppIconCache {
         val flight = synchronized(cache) {
             cache.get(key)?.let { return it }
             inFlight.getOrPut(key) {
-                RenderFlight(cacheGeneration, FutureTask<Bitmap?> { render(boundedSize) })
+                RenderFlight(cacheGeneration, packageGenerations[app.packageName] ?: 0L,
+                    app.packageName, FutureTask<Bitmap?> { render(boundedSize) })
             }
         }
         // FutureTask runs the renderer at most once. Other IO workers requesting
@@ -95,7 +105,8 @@ object AppIconCache {
             flight.task.run()
             val bitmap = flight.task.get() ?: return null
             return synchronized(cache) {
-                if (flight.generation != cacheGeneration) {
+                if (flight.generation != cacheGeneration ||
+                    flight.packageGeneration != (packageGenerations[flight.packageName] ?: 0L)) {
                     // Package changes detach old flights; never publish stale art.
                     null
                 } else {
@@ -118,16 +129,24 @@ object AppIconCache {
     /** Invoked on main thread when apps are installed, upgraded or removed. */
     fun invalidate(packageName: String?) {
         synchronized(cache) {
-            cacheGeneration++
-            inFlight.clear()
             if (packageName == null) {
+                cacheGeneration++
+                packageGenerations.clear()
+                inFlight.clear()
                 cache.evictAll()
             } else {
+                packageGenerations[packageName] = (packageGenerations[packageName] ?: 0L) + 1L
+                inFlight.entries.removeAll { it.value.packageName == packageName }
                 cache.snapshot().keys.filter { it.startsWith("$packageName/") }
                     .forEach(cache::remove)
             }
         }
-        revision++
+        if (packageName == null) {
+            revision++
+            packageRevisions.clear()
+        } else {
+            packageRevisions[packageName] = (packageRevisions[packageName] ?: 0) + 1
+        }
     }
 }
 
@@ -216,7 +235,9 @@ fun rememberAppIcon(
     val context = LocalContext.current.applicationContext
     val density = LocalDensity.current.density
     val sizePx = (sizeDp.coerceIn(24, 96) * density).roundToInt().coerceIn(48, 256)
-    val generation = AppIconCache.revision
+    val generation by remember(app?.packageName) {
+        derivedStateOf { AppIconCache.revisionFor(app?.packageName) }
+    }
     val icon by produceState<Bitmap?>(null, app?.id, style, sizePx, generation) {
         value = if (app == null) null else withContext(Dispatchers.IO) {
             AppIconCache.load(context, app, style, sizePx)
