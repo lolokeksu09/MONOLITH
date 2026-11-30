@@ -1,15 +1,7 @@
 package dev.monolith.launcher.ui
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,91 +13,41 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.monolith.launcher.R
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.DrawerSearchPosition
-import dev.monolith.launcher.data.DrawerProjectionRequest
-import dev.monolith.launcher.data.DrawerProjectionResult
-import dev.monolith.launcher.data.projectDrawerApps
-import dev.monolith.launcher.data.matchingDrawerApps
-import dev.monolith.launcher.data.AppSort
-import dev.monolith.launcher.data.LaunchableApp
-import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
-import dev.monolith.launcher.data.chooseReferenceApps
-import dev.monolith.launcher.data.chooseRecentlyOpenedApps
-import dev.monolith.launcher.data.filterApps
-import dev.monolith.launcher.data.filterHiddenApps
-import dev.monolith.launcher.data.ORBIT_CAPACITY
-import dev.monolith.launcher.data.moveOrbitFavorite
-import dev.monolith.launcher.data.toggleOrbitFavorite
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.util.Locale
 
 @Composable
 internal fun LauncherSettingsScreen(
@@ -121,162 +63,162 @@ internal fun LauncherSettingsScreen(
     onMakeDefaultHome: () -> Unit
 ) {
     Column(
-    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 20.dp, vertical = 16.dp)
-) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(
-            onClick = { onBack() },
-            modifier = Modifier.size(48.dp)
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.settings_back),
-                tint = Foreground,
-                modifier = Modifier.size(22.dp)
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(
+                onClick = { onBack() },
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_arrow_back),
+                    contentDescription = stringResource(R.string.settings_back),
+                    tint = Foreground,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(Modifier.width(3.dp))
+            Text(
+                stringResource(R.string.settings),
+                fontSize = 30.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = (-1).sp
             )
         }
-        Spacer(Modifier.width(3.dp))
-        Text(
-            stringResource(R.string.settings),
-            fontSize = 30.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-1).sp
-        )
-    }
-    Spacer(Modifier.height(18.dp))
-    // The controls explain themselves; the previous tutorial
-    // paragraph created noise on every visit to Settings.
-    SettingsSectionHeading(stringResource(R.string.settings_section_appearance))
-    Text(stringResource(R.string.appearance_title), color = Muted, fontSize = 13.sp)
-    Spacer(Modifier.height(8.dp))
-    Row(modifier = Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        AppIconStyle.entries.forEach { style ->
-            ChoiceButton(
-                modifier = Modifier.weight(1f),
-                selected = preferences.appIconStyle == style,
-                label = stringResource(iconStyleLabel(style)),
-                onClick = {
-                    onPreferencesChange(preferences.copy(appIconStyle = style))
-                }
-            )
-        }
-    }
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.appearance_hint), fontSize = 12.sp,
-        lineHeight = 17.sp, color = Muted)
-    Spacer(Modifier.height(18.dp))
-    SettingsSectionHeading(stringResource(R.string.settings_section_orbit))
-    Text(stringResource(R.string.orbit_density), color = Muted, fontSize = 13.sp)
-    Spacer(Modifier.height(8.dp))
-    Row(modifier = Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(8, 12, 15).forEach { density ->
-            ChoiceButton(
-                modifier = Modifier.weight(1f),
-                selected = preferences.orbitDensity == density,
-                label = "$density",
-                onClick = {
-                    onPreferencesChange(preferences.copy(orbitDensity = density))
-                }
-            )
-        }
-    }
-    Spacer(Modifier.height(12.dp))
-    SettingsAction(
-        title = stringResource(R.string.reference_customize_orbit),
-        onClick = { onOrbitSettings() }
-    )
-    Spacer(Modifier.height(18.dp))
-    SettingsSectionHeading(stringResource(R.string.settings_section_catalog))
-    SettingsSwitchRow(
-        title = stringResource(R.string.drawer_search_toggle),
-        checked = preferences.showDrawerSearch,
-        onCheckedChange = {
-            onPreferencesChange(preferences.copy(showDrawerSearch = it))
-        }
-    )
-    if (preferences.showDrawerSearch) {
-        Spacer(Modifier.height(10.dp))
-        Text(stringResource(R.string.drawer_search_position),
-            color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(18.dp))
+        // The controls explain themselves; the previous tutorial
+        // paragraph created noise on every visit to Settings.
+        SettingsSectionHeading(stringResource(R.string.settings_section_appearance))
+        Text(stringResource(R.string.appearance_title), color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
         Row(modifier = Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            DrawerSearchPosition.entries.forEach { position ->
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            AppIconStyle.entries.forEach { style ->
                 ChoiceButton(
                     modifier = Modifier.weight(1f),
-                    selected = preferences.drawerSearchPosition == position,
-                    label = stringResource(
-                        if (position == DrawerSearchPosition.TOP)
-                            R.string.drawer_search_top
-                        else R.string.drawer_search_bottom
-                    ),
+                    selected = preferences.appIconStyle == style,
+                    label = stringResource(iconStyleLabel(style)),
                     onClick = {
-                        onPreferencesChange(
-                            preferences.copy(drawerSearchPosition = position)
-                        )
+                        onPreferencesChange(preferences.copy(appIconStyle = style))
                     }
                 )
             }
         }
-    }
-    Spacer(Modifier.height(16.dp))
-    Text(stringResource(R.string.drawer_columns), color = Muted, fontSize = 13.sp)
-    Row(modifier = Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        (3..6).forEach { columns ->
-            ChoiceButton(
-                modifier = Modifier.weight(1f),
-                selected = preferences.drawerColumns == columns,
-                label = "$columns",
-                onClick = {
-                    onPreferencesChange(preferences.copy(drawerColumns = columns))
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.appearance_hint), fontSize = 12.sp,
+            lineHeight = 17.sp, color = Muted)
+        Spacer(Modifier.height(18.dp))
+        SettingsSectionHeading(stringResource(R.string.settings_section_orbit))
+        Text(stringResource(R.string.orbit_density), color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(8, 12, 15).forEach { density ->
+                ChoiceButton(
+                    modifier = Modifier.weight(1f),
+                    selected = preferences.orbitDensity == density,
+                    label = "$density",
+                    onClick = {
+                        onPreferencesChange(preferences.copy(orbitDensity = density))
+                    }
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsAction(
+            title = stringResource(R.string.reference_customize_orbit),
+            onClick = { onOrbitSettings() }
+        )
+        Spacer(Modifier.height(18.dp))
+        SettingsSectionHeading(stringResource(R.string.settings_section_catalog))
+        SettingsSwitchRow(
+            title = stringResource(R.string.drawer_search_toggle),
+            checked = preferences.showDrawerSearch,
+            onCheckedChange = {
+                onPreferencesChange(preferences.copy(showDrawerSearch = it))
+            }
+        )
+        if (preferences.showDrawerSearch) {
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.drawer_search_position),
+                color = Muted, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Row(modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                DrawerSearchPosition.entries.forEach { position ->
+                    ChoiceButton(
+                        modifier = Modifier.weight(1f),
+                        selected = preferences.drawerSearchPosition == position,
+                        label = stringResource(
+                            if (position == DrawerSearchPosition.TOP)
+                                R.string.drawer_search_top
+                            else R.string.drawer_search_bottom
+                        ),
+                        onClick = {
+                            onPreferencesChange(
+                                preferences.copy(drawerSearchPosition = position)
+                            )
+                        }
+                    )
                 }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.drawer_columns), color = Muted, fontSize = 13.sp)
+        Row(modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            (3..6).forEach { columns ->
+                ChoiceButton(
+                    modifier = Modifier.weight(1f),
+                    selected = preferences.drawerColumns == columns,
+                    label = "$columns",
+                    onClick = {
+                        onPreferencesChange(preferences.copy(drawerColumns = columns))
+                    }
+                )
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(R.string.default_sort), color = Muted)
+            SortPicker(preferences.appSort) {
+                onPreferencesChange(preferences.copy(appSort = it))
+            }
+        }
+        Text(stringResource(R.string.tracked_launches_only),
+            fontSize = 12.sp, lineHeight = 17.sp, color = Muted)
+        Spacer(Modifier.height(18.dp))
+        SettingsSectionHeading(stringResource(R.string.settings_section_system))
+        SettingsAction(
+            title = stringResource(R.string.manage_hidden_apps, hiddenApps.size),
+            onClick = { onHiddenSettings() }
+        )
+        Spacer(Modifier.height(8.dp))
+        SettingsAction(
+            title = stringResource(R.string.clear_launches),
+            onClick = { onClearHistory() }
+        )
+        Spacer(Modifier.height(10.dp))
+        if (!isDefaultHome) {
+            SettingsAction(
+                title = stringResource(R.string.make_default),
+                onClick = onMakeDefaultHome
             )
         }
-    }
-    Spacer(Modifier.height(14.dp))
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(stringResource(R.string.default_sort), color = Muted)
-        SortPicker(preferences.appSort) {
-            onPreferencesChange(preferences.copy(appSort = it))
+        Spacer(Modifier.height(10.dp))
+        TextButton(
+            onClick = { onHome() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        ) {
+            Text(stringResource(R.string.back_home),
+                fontSize = 13.sp, color = Muted)
         }
-    }
-    Text(stringResource(R.string.tracked_launches_only),
-        fontSize = 12.sp, lineHeight = 17.sp, color = Muted)
-    Spacer(Modifier.height(18.dp))
-    SettingsSectionHeading(stringResource(R.string.settings_section_system))
-    SettingsAction(
-        title = stringResource(R.string.manage_hidden_apps, hiddenApps.size),
-        onClick = { onHiddenSettings() }
-    )
-    Spacer(Modifier.height(8.dp))
-    SettingsAction(
-        title = stringResource(R.string.clear_launches),
-        onClick = { onClearHistory() }
-    )
-    Spacer(Modifier.height(10.dp))
-    if (!isDefaultHome) {
-        SettingsAction(
-            title = stringResource(R.string.make_default),
-            onClick = onMakeDefaultHome
-        )
-    }
-    Spacer(Modifier.height(10.dp))
-    TextButton(
-        onClick = { onHome() },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-    ) {
-        Text(stringResource(R.string.back_home),
-            fontSize = 13.sp, color = Muted)
-    }
 }
 }
 
