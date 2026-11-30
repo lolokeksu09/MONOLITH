@@ -152,15 +152,43 @@ class LauncherViewModelTest {
         assertFalse(model.state.value.loadError)
     }
 
+    @Test
+    fun packageRefreshUsesScopedQueryOnlyAfterSuccessfulFullScan() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        model.refreshChangedPackages(setOf("first"))
+        repository.pending.complete(LauncherCatalogSnapshot(listOf(app), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(repository.scopedQueries.isEmpty())
+        repository.pending = CompletableDeferred()
+        model.refreshChangedPackages(setOf("second"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(setOf("second")), repository.scopedQueries)
+        repository.pending = CompletableDeferred()
+        model.refreshChangedPackages(setOf("third"))
+        shadowOf(Looper.getMainLooper()).idle()
+        // The second scan was cancelled: a full scan must recover both changes.
+        assertEquals(listOf(setOf("second")), repository.scopedQueries)
+        repository.pending.complete(LauncherCatalogSnapshot(emptyList(), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(model.state.value.apps.isEmpty())
+        assertFalse(model.state.value.loadError)
+    }
+
     private class FakeLauncherRepository : LauncherRepository {
         var pending = CompletableDeferred<LauncherCatalogSnapshot>()
         var allowLaunch = true
         var recordedLaunches = 0
+        val scopedQueries = mutableListOf<Set<String>>()
 
         override fun readSettings() =
             LauncherStoredSettings(LauncherPreferences(), emptySet(), emptyList())
 
         override suspend fun loadCatalog(): LauncherCatalogSnapshot = pending.await()
+        override suspend fun loadChangedPackages(previous: List<LaunchableApp>, packages: Set<String>): LauncherCatalogSnapshot {
+            scopedQueries += packages
+            return pending.await()
+        }
 
         override fun launchApp(app: LaunchableApp): LaunchStats? {
             if (!allowLaunch) return null

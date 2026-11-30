@@ -28,16 +28,30 @@ fun retainCatalogOnError(
     result: Result<List<LaunchableApp>>
 ): List<LaunchableApp> = result.getOrNull() ?: previous
 
+private val catalogOrder = compareBy<LaunchableApp, String>(String.CASE_INSENSITIVE_ORDER) { it.label }
+    .thenBy { it.id }
+
+/** Replace only authoritative package slices, including successful empty slices. */
+internal fun mergePackageCatalog(
+    previous: List<LaunchableApp>,
+    packages: Set<String>,
+    changed: List<LaunchableApp>
+): List<LaunchableApp> = (previous.filterNot { it.packageName in packages } +
+    changed.filter { it.packageName in packages })
+    .distinctBy { it.id }.sortedWith(catalogOrder)
+
 class AppCatalog(private val context: Context) {
     private val pm: PackageManager get() = context.packageManager
 
-    fun load(): List<LaunchableApp> {
+    fun load(packageName: String? = null): List<LaunchableApp> {
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        if (packageName != null) launcherIntent.setPackage(packageName)
         @Suppress("DEPRECATION")
         val activities = pm.queryIntentActivities(launcherIntent, 0)
         val installedDates = mutableMapOf<String, Long>()
         return activities.mapNotNull { info ->
             val activity = info.activityInfo ?: return@mapNotNull null
+            if (packageName != null && activity.packageName != packageName) return@mapNotNull null
             LaunchableApp(
                 id = "${activity.packageName}/${activity.name}",
                 label = info.loadLabel(pm).toString(),
@@ -49,7 +63,7 @@ class AppCatalog(private val context: Context) {
                         .getOrDefault(0L)
                 }
             )
-        }.distinctBy { it.id }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+        }.distinctBy { it.id }.sortedWith(catalogOrder)
     }
 
     fun launch(app: LaunchableApp): Boolean {

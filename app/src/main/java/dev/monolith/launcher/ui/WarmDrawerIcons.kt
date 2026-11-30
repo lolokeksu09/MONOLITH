@@ -1,0 +1,39 @@
+package dev.monolith.launcher.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import dev.monolith.launcher.data.AppIconStyle
+import dev.monolith.launcher.data.LaunchableApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
+
+/** Warm only the first six visible drawer items. HOME callers own cancellation;
+ * the cache coalesces misses with on-demand renders. No background service.
+ */
+@Composable
+internal fun WarmDrawerIcons(apps: List<LaunchableApp>, style: AppIconStyle) {
+    val context = LocalContext.current.applicationContext
+    val owner = LocalLifecycleOwner.current
+    val sizePx = (48 * LocalDensity.current.density).roundToInt().coerceIn(48, 256)
+    val candidates = apps.take(6)
+    LaunchedEffect(owner, candidates, style, sizePx) {
+        if (candidates.isEmpty()) return@LaunchedEffect
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            delay(350)
+            withContext(Dispatchers.IO) {
+                for (app in candidates) {
+                    ensureActive()
+                    AppIconCache.load(context, app, style, sizePx)
+                }
+            }
+        }
+    }
+}
