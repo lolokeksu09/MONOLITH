@@ -22,7 +22,6 @@
     <string name="drawer_search_position">Search bar position</string>
     <string name="drawer_search_top">Top</string>
     <string name="drawer_search_bottom">Bottom</string>
-    <string name="drawer_search_position_hint">Bottom is easier one-handed.</string>
     <string name="drawer_title">Apps</string>
     <string name="hidden_apps_description">Hidden apps stay installed. Unhide an app to show it in All Apps and on the Reference pages.</string>
     <string name="hidden_apps_title">Hidden applications</string>
@@ -38,18 +37,13 @@
     <string name="no_results">No applications found</string>
     <string name="open_app">Open application</string>
     <string name="orbit_density">Visible orbit applications</string>
-    <string name="orbit_density_hint">Saved favorites and their order stay intact.</string>
     <string name="reference_all_apps">ALL APPS  ↑</string>
     <string name="reference_editorial">EDITORIAL  →</string>
     <string name="reference_good_afternoon">GOOD AFTERNOON</string>
     <string name="reference_good_evening">GOOD EVENING</string>
     <string name="reference_good_morning">GOOD MORNING</string>
-    <string name="reference_hold_hint">TAP / HOLD TO OPEN</string>
-    <string name="reference_legacy_data_note">The old desktop is retired. Existing saved data is preserved on update.</string>
     <string name="reference_media">MEDIA</string>
-    <string name="reference_media_hint">System playback controls</string>
     <string name="reference_minimal">←  MINIMAL</string>
-    <string name="reference_only_description">MONOLITH home. Swipe left for the second page, up for apps.</string>
     <string name="reference_orbit_toggle">Show or hide orbit applications</string>
     <string name="reference_page_state">Screen %1$d of %2$d</string>
     <string name="reference_orbit_collapsed">Orbit applications collapsed</string>
@@ -58,7 +52,6 @@
     <string name="reference_recent_apps">RECENT IN MONOLITH</string>
     <string name="reference_no_quick_apps">No shortcuts available yet</string>
     <string name="reference_browse_all_apps">Browse all apps</string>
-    <string name="reference_swipe_hint">SWIPE LEFT  —  EDITORIAL</string>
     <string name="retry">Try again</string>
     <string name="settings_back">Back</string>
     <string name="settings_section_appearance">Appearance</string>
@@ -81,7 +74,6 @@
     <string name="reference_close_orbit">Collapse orbit</string>
     <string name="reference_open_orbit">OPEN ORBIT</string>
     <string name="reference_customize_orbit">Customize orbit apps</string>
-    <string name="reference_customize_hint">Pin up to 15 apps in your order. Remaining slots use frequently opened apps.</string>
     <string name="reference_selected_count">Selected: %1$d of %2$d</string>
     <string name="reference_add">Add</string>
     <string name="reference_remove">Remove</string>

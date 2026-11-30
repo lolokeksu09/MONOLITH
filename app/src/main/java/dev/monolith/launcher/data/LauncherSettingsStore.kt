@@ -1,6 +1,7 @@
 package dev.monolith.launcher.data
 
 import android.content.Context
+import androidx.core.content.edit
 
 enum class AppIconStyle { ORIGINAL, MONO, INK }
 
@@ -49,13 +50,13 @@ class LauncherSettingsStore(context: Context) {
     )
 
     fun write(value: LauncherPreferences) {
-        prefs.edit()
-            .putInt("drawer_columns", normalizeColumns(value.drawerColumns))
-            .putBoolean("show_drawer_search", value.showDrawerSearch)
-            .putString("drawer_search_position", value.drawerSearchPosition.name)
-            .putString("app_sort", value.appSort.name)
-            .putString("app_icon_style", value.appIconStyle.name)
-            .putInt("orbit_density", normalizeOrbitDensity(value.orbitDensity))
-            .apply()
+        prefs.edit {
+            putInt("drawer_columns", normalizeColumns(value.drawerColumns))
+            putBoolean("show_drawer_search", value.showDrawerSearch)
+            putString("drawer_search_position", value.drawerSearchPosition.name)
+            putString("app_sort", value.appSort.name)
+            putString("app_icon_style", value.appIconStyle.name)
+            putInt("orbit_density", normalizeOrbitDensity(value.orbitDensity))
+        }
     }
 }

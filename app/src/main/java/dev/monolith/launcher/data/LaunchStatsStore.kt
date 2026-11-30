@@ -1,6 +1,7 @@
 package dev.monolith.launcher.data
 
 import android.content.Context
+import androidx.core.content.edit
 
 /**
  * Counts only launches through MONOLITH, not use from other launchers.
@@ -23,11 +24,14 @@ class LaunchStatsStore(context: Context) {
             count = if (count == Long.MAX_VALUE) count else count + 1L,
             lastOpened = at.coerceAtLeast(0L)
         )
-        prefs.edit().putLong(key, next.count).putLong("last:$id", next.lastOpened).apply()
+        prefs.edit {
+            putLong(key, next.count)
+            putLong("last:$id", next.lastOpened)
+        }
         return next
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 }
