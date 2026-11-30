@@ -1,0 +1,111 @@
+package dev.monolith.launcher.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import dev.monolith.launcher.data.DrawerProjectionRequest
+import dev.monolith.launcher.data.DrawerProjectionResult
+import dev.monolith.launcher.data.LaunchableApp
+import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LauncherPreferences
+import dev.monolith.launcher.data.chooseReferenceApps
+import dev.monolith.launcher.data.chooseRecentlyOpenedApps
+import dev.monolith.launcher.data.matchingDrawerApps
+import dev.monolith.launcher.data.projectDrawerApps
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+/**
+ * While the input is debouncing, never render a catalog calculated for another query.
+ * The blank-query path still clears immediately without waiting for debounce.
+ */
+internal fun drawerQueryIsSettling(
+    query: String,
+    settledQuery: String,
+    searchEnabled: Boolean
+): Boolean = searchEnabled && query != settledQuery
+
+/** Launch a unique current search result only; never choose a stale or ambiguous app. */
+internal fun singleDrawerImeMatch(
+    query: String,
+    settledQuery: String,
+    searchEnabled: Boolean,
+    visibleApps: List<LaunchableApp>?
+): LaunchableApp? =
+    if (searchEnabled && query.isNotBlank() && query == settledQuery)
+        visibleApps?.singleOrNull()
+    else null
+
+internal data class LauncherContent(
+    val drawerRequest: DrawerProjectionRequest,
+    val visibleApps: List<LaunchableApp>?,
+    val referenceApps: List<LaunchableApp>,
+    val editorialApps: List<LaunchableApp>,
+    val editorialIsRecent: Boolean
+)
+
+/** Derive display content without owning navigation or persistent launcher data. */
+@Composable
+internal fun rememberLauncherContent(
+    apps: List<LaunchableApp>,
+    preferences: LauncherPreferences,
+    launchStats: Map<String, LaunchStats>,
+    hiddenApps: Set<String>,
+    orbitFavorites: List<String>,
+    query: String,
+    debouncedQuery: String
+): LauncherContent {
+    // Unicode collation and full-catalog sorting happen away from the UI thread.
+    // The retained result from a previous effect is never displayed when the
+    // request changes (especially after an app becomes hidden).
+    val locale = Locale.getDefault()
+    val drawerRequest = remember(
+        apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,
+        preferences.appSort, launchStats, locale
+    ) {
+        DrawerProjectionRequest(
+            apps = apps,
+            hiddenIds = hiddenApps,
+            settledQuery = debouncedQuery,
+            searchEnabled = preferences.showDrawerSearch,
+            sort = preferences.appSort,
+            stats = launchStats,
+            locale = locale
+        )
+    }
+    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest) {
+        val matched = withContext(Dispatchers.Default) {
+            projectDrawerApps(drawerRequest)
+        }
+        value = DrawerProjectionResult(drawerRequest, matched)
+    }
+    val visibleApps = if (drawerQueryIsSettling(
+            query, debouncedQuery, preferences.showDrawerSearch
+        )) null else matchingDrawerApps(drawerRequest, drawerResult)
+    val referenceApps = remember(
+        apps, hiddenApps, launchStats, orbitFavorites, preferences.orbitDensity
+    ) {
+        chooseReferenceApps(
+            apps = apps,
+            hiddenIds = hiddenApps,
+            stats = launchStats,
+            limit = preferences.orbitDensity,
+            favoriteIds = orbitFavorites
+        )
+    }
+    // Editorial uses real launcher-local recent activity; Orbit retains its
+    // saved favorites and frequent-app fallback. No Android usage permission.
+    val recentEditorialApps = remember(apps, hiddenApps, launchStats) {
+        chooseRecentlyOpenedApps(apps, hiddenApps, launchStats)
+    }
+    val editorialApps = recentEditorialApps.ifEmpty { referenceApps }
+    return LauncherContent(
+        drawerRequest = drawerRequest,
+        visibleApps = visibleApps,
+        referenceApps = referenceApps,
+        editorialApps = editorialApps,
+        editorialIsRecent = recentEditorialApps.isNotEmpty()
+    )
+}
