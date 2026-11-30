@@ -271,6 +271,39 @@ class MonolithScreenTest {
     }
 
     @Test
+    fun orbitCollapseControlIsDisabledDuringExitAnimation() {
+        val expanded = mutableStateOf(true)
+        composeRule.setContent {
+            MinimalScene(
+                now = java.time.LocalDateTime.of(2026, 11, 30, 12, 0),
+                apps = listOf(appAlpha),
+                iconStyle = AppIconStyle.ORIGINAL,
+                orbitOpen = expanded.value,
+                motionDuration = 420,
+                onToggleOrbit = { expanded.value = !expanded.value },
+                onLaunch = {},
+                onActions = {},
+                onPlayPause = {},
+                onNext = {}
+            )
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Collapse orbit").assertExists()
+        composeRule.mainClock.autoAdvance = false
+        try {
+            composeRule.runOnIdle { expanded.value = false }
+            composeRule.mainClock.advanceTimeBy(32L)
+            // The outgoing row is still composed, but must not reopen Orbit.
+            composeRule.onNodeWithText("Collapse orbit").assertIsNotEnabled()
+            assertFalse(expanded.value)
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Collapse orbit").assertDoesNotExist()
+    }
+
+    @Test
     fun longPressDragFromCollapseLaunchesSingleOrbitApp() {
         val launched = mutableListOf<LaunchableApp>()
         launchMonolith(apps = listOf(appAlpha), onLaunch = { launched += it })
