@@ -75,6 +75,29 @@ class LauncherNavigationTest {
     }
 
     @Test
+    fun homeRequestDismissesHistoryConfirmationWithoutClearingHistory() {
+        val nav = LauncherNavigation()
+        nav.openSettings(Screen.HOME)
+        nav.showHistoryConfirmation()
+        nav.returnHome()
+        assertEquals(Screen.HOME, nav.screen)
+        assertFalse(nav.confirmClearLaunchHistory)
+        nav.returnHome()
+        assertFalse(nav.confirmClearLaunchHistory)
+    }
+
+    @Test
+    fun explicitSettingsHomeClearsDrawerQuery() {
+        val nav = LauncherNavigation()
+        nav.openDrawer()
+        nav.updateQuery("Example")
+        nav.openSettings(Screen.ALL_APPS)
+        nav.settingsHome()
+        assertEquals(Screen.HOME, nav.screen)
+        assertEquals("", nav.query)
+    }
+
+    @Test
     fun savedNavigationRestoresFieldsButNotTransientAppActions() {
         val nav = LauncherNavigation()
         nav.openDrawer()
