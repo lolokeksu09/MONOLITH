@@ -21,6 +21,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.core.graphics.drawable.toBitmap
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LaunchableApp
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,6 +44,8 @@ object AppIconCache {
 
     // Guarded by the same monitor as cache entries; render work stays outside it.
     private var cacheGeneration = 0L
+    private class RenderFlight(val generation: Long, val task: FutureTask<Bitmap?>)
+    private val inFlight = mutableMapOf<String, RenderFlight>()
 
     var revision by mutableIntStateOf(0)
         private set
@@ -79,18 +83,34 @@ object AppIconCache {
     ): Bitmap? {
         val boundedSize = sizePx.coerceIn(48, 256)
         val key = IconCacheKey(app.id, style, boundedSize).storageKey
-        val generation = synchronized(cache) {
+        val flight = synchronized(cache) {
             cache.get(key)?.let { return it }
-            cacheGeneration
+            inFlight.getOrPut(key) {
+                RenderFlight(cacheGeneration, FutureTask<Bitmap?> { render(boundedSize) })
+            }
         }
-        val bitmap = render(boundedSize) ?: return null
-        return synchronized(cache) {
-            if (generation != cacheGeneration) {
-                // A package update occurred during rendering. The Compose
-                // revision starts a new request; never publish the old one.
-                null
-            } else {
-                cache.get(key) ?: bitmap.also { cache.put(key, it) }
+        // FutureTask runs the renderer at most once. Other IO workers requesting
+        // the same key share its result, without holding the cache monitor.
+        try {
+            flight.task.run()
+            val bitmap = flight.task.get() ?: return null
+            return synchronized(cache) {
+                if (flight.generation != cacheGeneration) {
+                    // Package changes detach old flights; never publish stale art.
+                    null
+                } else {
+                    cache.get(key) ?: bitmap.also { cache.put(key, it) }
+                }
+            }
+        } catch (failure: ExecutionException) {
+            throw (failure.cause ?: failure)
+        } finally {
+            synchronized(cache) {
+                // An interrupted follower must not detach a running renderer;
+                // an old generation must not remove its replacement.
+                if (flight.task.isDone && inFlight[key] === flight) {
+                    inFlight.remove(key)
+                }
             }
         }
     }
@@ -99,6 +119,7 @@ object AppIconCache {
     fun invalidate(packageName: String?) {
         synchronized(cache) {
             cacheGeneration++
+            inFlight.clear()
             if (packageName == null) {
                 cache.evictAll()
             } else {
