@@ -252,11 +252,14 @@ internal fun MinimalScene(
                     modifier = Modifier.semantics {
                         stateDescription = orbitStateDescription
                         role = Role.Button
-                    }.clickable(onClick = onToggleOrbit)
+                    }.clickable(enabled = orbitOpen, onClick = onToggleOrbit)
                         // Optional one-stroke selection starts ONLY after a long
                         // press on the existing Collapse control. Ordinary taps,
                         // Orbit icons, and Android HOME swipes remain independent.
-                        .pointerInput(apps, orbitScale) {
+                        .pointerInput(apps, orbitScale, orbitOpen) {
+                            // AnimatedVisibility retains this row during exit.
+                            // Cancel any drag as soon as the Orbit closes.
+                            if (!orbitOpen) return@pointerInput
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { draggedOrbitIndex = null },
                                 onDrag = { change, _ ->
