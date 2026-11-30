@@ -40,6 +40,9 @@ object AppIconCache {
             (value.byteCount / 1024).coerceAtLeast(1)
     }
 
+    // Guarded by the same monitor as cache entries; render work stays outside it.
+    private var cacheGeneration = 0L
+
     var revision by mutableIntStateOf(0)
         private set
 
@@ -48,11 +51,8 @@ object AppIconCache {
         app: LaunchableApp,
         style: AppIconStyle = AppIconStyle.ORIGINAL,
         sizePx: Int = 96
-    ): Bitmap? {
-        val boundedSize = sizePx.coerceIn(48, 256)
-        val key = IconCacheKey(app.id, style, boundedSize)
-        synchronized(cache) { cache.get(key.storageKey) }?.let { return it }
-        val bitmap = runCatching {
+    ): Bitmap? = loadRenderedIcon(app, style, sizePx) { boundedSize ->
+        runCatching {
             val drawable = context.packageManager.getActivityIcon(
                 ComponentName(app.packageName, app.activityName)
             )
@@ -67,14 +67,38 @@ object AppIconCache {
                     drawable, nativeInkDrawable(drawable), boundedSize
                 )
             }
-        }.getOrNull() ?: return null
-        synchronized(cache) { cache.put(key.storageKey, bitmap) }
-        return bitmap
+        }.getOrNull()
+    }
+
+    /** Cache misses may render concurrently with package broadcasts. */
+    internal fun loadRenderedIcon(
+        app: LaunchableApp,
+        style: AppIconStyle,
+        sizePx: Int,
+        render: (Int) -> Bitmap?
+    ): Bitmap? {
+        val boundedSize = sizePx.coerceIn(48, 256)
+        val key = IconCacheKey(app.id, style, boundedSize).storageKey
+        val generation = synchronized(cache) {
+            cache.get(key)?.let { return it }
+            cacheGeneration
+        }
+        val bitmap = render(boundedSize) ?: return null
+        return synchronized(cache) {
+            if (generation != cacheGeneration) {
+                // A package update occurred during rendering. The Compose
+                // revision starts a new request; never publish the old one.
+                null
+            } else {
+                cache.get(key) ?: bitmap.also { cache.put(key, it) }
+            }
+        }
     }
 
     /** Invoked on main thread when apps are installed, upgraded or removed. */
     fun invalidate(packageName: String?) {
         synchronized(cache) {
+            cacheGeneration++
             if (packageName == null) {
                 cache.evictAll()
             } else {
