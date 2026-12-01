@@ -39,9 +39,9 @@ internal interface LauncherRepository {
 internal class AndroidLauncherRepository(context: Context) : LauncherRepository {
     private val appContext = context.applicationContext
     private val catalog = AppCatalog(appContext)
-    private val shortcuts = AppShortcutCatalog(appContext)
+    private val shortcuts by lazy { AppShortcutCatalog(appContext) }
     private val settings = LauncherSettingsStore(appContext)
-    private val stats = LaunchStatsStore(appContext)
+    private val stats by lazy { LaunchStatsStore(appContext) }
     private val intelligence = LaunchIntelligenceStore(appContext)
     private val hidden = HiddenAppsStore(appContext)
     private val orbit = OrbitFavoritesStore(appContext)

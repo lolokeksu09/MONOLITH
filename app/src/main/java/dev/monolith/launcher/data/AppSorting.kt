@@ -34,16 +34,18 @@ private fun appComparator(
     }
     return Comparator<LaunchableApp> { a, b ->
         fun fallback(n: Int): Int = if (n != 0) n else alpha.compare(a, b)
-        val aa = stats[a.id] ?: LaunchStats()
-        val bb = stats[b.id] ?: LaunchStats()
         when (sort) {
             AppSort.A_Z -> alpha.compare(a, b)
             AppSort.Z_A -> -alpha.compare(a, b)
-            AppSort.FREQUENT -> fallback(
-                compareValues(bb.count, aa.count).takeIf { it != 0 }
-                    ?: compareValues(bb.lastOpened, aa.lastOpened)
-            )
-            AppSort.LAST_OPENED -> fallback(compareValues(bb.lastOpened, aa.lastOpened))
+            AppSort.FREQUENT -> {
+                val aa = stats[a.id]
+                val bb = stats[b.id]
+                fallback(compareValues(bb?.count ?: 0L, aa?.count ?: 0L).takeIf { it != 0 }
+                    ?: compareValues(bb?.lastOpened ?: 0L, aa?.lastOpened ?: 0L))
+            }
+            AppSort.LAST_OPENED -> fallback(compareValues(
+                stats[b.id]?.lastOpened ?: 0L, stats[a.id]?.lastOpened ?: 0L
+            ))
             AppSort.INSTALLED_NEWEST -> fallback(compareValues(b.installedAt, a.installedAt))
             AppSort.INSTALLED_OLDEST -> {
                 // Unknown dates always remain last in both installation modes.

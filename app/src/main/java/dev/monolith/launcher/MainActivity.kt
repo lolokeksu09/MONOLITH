@@ -16,6 +16,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.ui.AppIconCache
@@ -28,6 +33,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var model: LauncherViewModel
     private var isDefaultHome by mutableStateOf(false)
     private var homeRequestGeneration by mutableIntStateOf(0)
+    private var needsCatalogRecovery = true
+    private var memoryBudgetJob: Job? = null
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -100,17 +107,31 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         isDefaultHome = checkDefaultHome()
-        AppIconCache.refreshMemoryBudget(this)
-        model.refreshApps()
+        model.refreshOnResume(needsCatalogRecovery)
+        needsCatalogRecovery = false
+        memoryBudgetJob?.cancel()
+        memoryBudgetJob = lifecycleScope.launch {
+            val budget = withContext(Dispatchers.IO) {
+                AppIconCache.readForegroundBudget(applicationContext)
+            }
+            if (budget != null) AppIconCache.resizeBudget(budget)
+        }
+    }
+
+    override fun onPause() {
+        memoryBudgetJob?.cancel()
+        super.onPause()
     }
 
     override fun onStop() {
+        needsCatalogRecovery = true
         super.onStop()
-        AppIconCache.resizeBudget(ICON_CACHE_REDUCED_KIB)
+        AppIconCache.resizeBudget(minOf(AppIconCache.budgetKiB(), ICON_CACHE_REDUCED_KIB))
     }
 
     @Suppress("DEPRECATION")
     override fun onLowMemory() {
+        memoryBudgetJob?.cancel()
         super.onLowMemory()
         AppIconCache.resizeBudget(ICON_CACHE_MIN_KIB)
     }
