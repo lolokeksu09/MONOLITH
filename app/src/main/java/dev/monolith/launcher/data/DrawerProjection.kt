@@ -29,14 +29,21 @@ class DrawerProjectionResult(
     val apps: List<LaunchableApp>
 )
 
-fun projectDrawerApps(request: DrawerProjectionRequest): List<LaunchableApp> {
-    val visible = filterHiddenApps(request.apps, request.hiddenIds)
+fun projectDrawerApps(request: DrawerProjectionRequest): List<LaunchableApp> =
+    projectDrawerApps(request, null)
+
+internal fun projectDrawerApps(
+    request: DrawerProjectionRequest,
+    indexCache: SmartAppIndexCache?
+): List<LaunchableApp> {
     val query = effectiveDrawerQuery(request.settledQuery, request.searchEnabled)
     if (!request.smartSearch || query.isBlank()) {
+        val visible = filterHiddenApps(request.apps, request.hiddenIds)
         return sortApps(filterApps(visible, query), request.sort, request.stats, request.locale)
     }
     // Preserve the selected sort as the stable tie-break within each relevance group.
-    val ranked = smartAppMatches(visible, query)
+    val index = indexCache?.forCatalog(request.apps) ?: SmartAppIndex(request.apps)
+    val ranked = index.matches(query, request.hiddenIds)
     return ranked.groupBy { it.relevance }.toSortedMap().values.flatMap { group ->
         sortApps(group.map { it.app }, request.sort, request.stats, request.locale)
     }

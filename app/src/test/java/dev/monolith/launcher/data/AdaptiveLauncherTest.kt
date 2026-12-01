@@ -4,6 +4,8 @@ import dev.monolith.launcher.ui.singleDrawerImeMatch
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertNotSame
 import org.junit.Test
 
 class AdaptiveLauncherTest {
@@ -57,6 +59,37 @@ class AdaptiveLauncherTest {
         assertNull(singleDrawerImeMatch("telegram", "telegram", true, listOf(telegram)))
         assertEquals(telegram, singleDrawerImeMatch("Телег", "Телег", true, listOf(telegram)))
         assertNull(singleDrawerImeMatch("Телег", "Тел", true, listOf(telegram)))
+    }
+
+    @Test fun preparedSearchReusesCatalogAcrossQueriesAndRejectsRenamedOrRemovedApps() {
+        val tg = app("tg", "Телеграм")
+        val maps = app("maps", "Google Maps")
+        val apps = listOf(tg, maps)
+        val cache = SmartAppIndexCache()
+        val index = cache.forCatalog(apps)
+        assertSame(index, cache.forCatalog(apps.toList()))
+        assertEquals(listOf(tg), projectDrawerApps(request(apps, "telegram"), cache))
+        assertEquals(listOf(maps), projectDrawerApps(request(apps, "gm"), cache))
+        assertSame(index, cache.forCatalog(apps))
+        assertEquals(emptyList<LaunchableApp>(), projectDrawerApps(
+            request(apps, "telegram", hidden = setOf(tg.id)), cache))
+        val renamed = tg.copy(label = "Messages")
+        val changed = listOf(renamed)
+        assertNotSame(index, cache.forCatalog(changed))
+        assertEquals(emptyList<LaunchableApp>(), projectDrawerApps(request(changed, "telegram"), cache))
+        assertEquals(listOf(renamed), projectDrawerApps(request(changed, "messages"), cache))
+        assertEquals(emptyList<LaunchableApp>(), projectDrawerApps(request(emptyList(), "messages"), cache))
+    }
+
+    @Test fun preparedSearchPreservesQueryAndSortResults() {
+        val apps = listOf(app("a", "Café"), app("b", "Google Maps"), app("c", "Телеграм"),
+            app("d", "Mail"), app("e", "Webmail"), app("f", "YouTube"))
+        val cache = SmartAppIndexCache()
+        for (sort in AppSort.entries) for (query in listOf("", "cafe", "gm", "ntktuhfv",
+            "нщгегиу", "mail", "goo map", "not installed")) {
+            val input = request(apps, query, sort = sort)
+            assertEquals(projectDrawerApps(input), projectDrawerApps(input, cache))
+        }
     }
 
     @Test fun adaptiveOrbitBlendsRanksPreservesPinsAndNeverExposesHiddenApps() {

@@ -9,6 +9,7 @@ import dev.monolith.launcher.data.DrawerProjectionResult
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
+import dev.monolith.launcher.data.SmartAppIndexCache
 import dev.monolith.launcher.data.filterApps
 import dev.monolith.launcher.data.chooseReferenceApps
 import dev.monolith.launcher.data.chooseRecentlyOpenedApps
@@ -80,9 +81,13 @@ internal fun rememberLauncherContent(
             smartSearch = preferences.smartDrawerSearch
         )
     }
-    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest) {
+    // A single index owner for this composition; no process-wide catalog or query history.
+    val searchIndex = remember(preferences.smartDrawerSearch, preferences.showDrawerSearch) {
+        SmartAppIndexCache()
+    }
+    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest, searchIndex) {
         val matched = withContext(Dispatchers.Default) {
-            projectDrawerApps(drawerRequest)
+            projectDrawerApps(drawerRequest, searchIndex)
         }
         value = DrawerProjectionResult(drawerRequest, matched)
     }

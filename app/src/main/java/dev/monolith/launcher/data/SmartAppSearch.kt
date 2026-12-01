@@ -37,44 +37,88 @@ private fun layout(value: String, from: String, to: String): String = buildStrin
     }
 }
 
-/** Lower is better; no fuzzy edit-distance guesses. Literal matches are retained. */
-private fun labelRank(label: String, query: String): Int? {
-    if (query.isBlank()) return null
-    if (label == query) return 0
-    if (label.startsWith(query)) return 1
-    val words = tokens(label)
-    val queryWords = tokens(query)
-    if (queryWords.isNotEmpty() && queryWords.all { q -> words.any { it.startsWith(q) } }) return 2
-    if (label.contains(query)) return 3
-    if (query.length >= 2 && query.all { it.isLetterOrDigit() } &&
-        words.size > 1 && words.joinToString("") { it.take(1) }.startsWith(query)) return 5
-    return null
-}
+/** Precompute immutable per-label search fields; reused across queries. */
+private class SearchLabel(val text: String) {
+    val words = tokens(text)
+    val initials = words.joinToString("") { it.take(1) }
 
-internal fun smartAppMatches(apps: List<LaunchableApp>, query: String): List<RankedAppMatch> {
-    val raw = query.trim().lowercase(Locale.ROOT)
-    val needle = fold(raw)
-    if (needle.isBlank()) return filterApps(apps, query).map { RankedAppMatch(it, 0) }
-    val latinNeedle = fold(latin(raw))
-    val corrected = listOf(
-        fold(layout(raw, LATIN_KEYS, CYRILLIC_KEYS)),
-        fold(layout(raw, CYRILLIC_KEYS, LATIN_KEYS))
-    ).filter { it != needle && it.isNotBlank() }.distinct()
-    return apps.mapNotNull { app ->
-        val label = fold(app.label)
-        val pkg = fold(app.packageName)
-        val literal = labelRank(label, needle)
-        val rawMatch = app.label.lowercase(Locale.ROOT).contains(raw) ||
-            app.packageName.lowercase(Locale.ROOT).contains(raw)
-        val relevance = when {
-            literal != null && literal < 5 -> literal
-            pkg.contains(needle) || rawMatch -> 4
-            literal != null -> literal
-            raw.length >= 2 && latinNeedle.isNotBlank() &&
-                labelRank(fold(latin(app.label.lowercase(Locale.ROOT))), latinNeedle) != null -> 6
-            raw.length >= 2 && corrected.any { labelRank(label, it) != null } -> 7
-            else -> null
-        }
-        relevance?.let { RankedAppMatch(app, it) }
+    fun rank(query: SearchQuery): Int? {
+        val needle = query.text
+        if (needle.isBlank()) return null
+        if (text == needle) return 0
+        if (text.startsWith(needle)) return 1
+        if (query.words.isNotEmpty() && query.words.all { q -> words.any { it.startsWith(q) } }) return 2
+        if (text.contains(needle)) return 3
+        if (query.initialsEligible && words.size > 1 && initials.startsWith(needle)) return 5
+        return null
     }
 }
+
+private class SearchQuery(val text: String) {
+    val words = tokens(text)
+    val initialsEligible = text.length >= 2 && text.all { it.isLetterOrDigit() }
+}
+
+private class SearchEntry(val app: LaunchableApp) {
+    val rawLabel = app.label.lowercase(Locale.ROOT)
+    val rawPackage = app.packageName.lowercase(Locale.ROOT)
+    val label = SearchLabel(fold(app.label))
+    val foldedPackage = fold(app.packageName)
+    val latinLabel = SearchLabel(fold(latin(rawLabel)))
+}
+
+/** One prepared catalog, no query history. Hidden IDs are applied at lookup time. */
+internal class SmartAppIndex(apps: List<LaunchableApp>) {
+    private val entries = apps.map(::SearchEntry)
+
+    fun matches(query: String, hiddenIds: Set<String> = emptySet()): List<RankedAppMatch> {
+        val raw = query.trim().lowercase(Locale.ROOT)
+        val needle = SearchQuery(fold(raw))
+        if (needle.text.isBlank()) {
+            return entries.asSequence().filter { it.app.id !in hiddenIds }
+                .map { it.app }.toList().let { filterApps(it, query) }
+                .map { RankedAppMatch(it, 0) }
+        }
+        val latinNeedle = SearchQuery(fold(latin(raw)))
+        val corrected = listOf(
+            fold(layout(raw, LATIN_KEYS, CYRILLIC_KEYS)),
+            fold(layout(raw, CYRILLIC_KEYS, LATIN_KEYS))
+        ).filter { it != needle.text && it.isNotBlank() }.distinct().map(::SearchQuery)
+        return entries.mapNotNull { entry ->
+            if (entry.app.id in hiddenIds) return@mapNotNull null
+            val literal = entry.label.rank(needle)
+            val rawMatch = entry.rawLabel.contains(raw) || entry.rawPackage.contains(raw)
+            val relevance = when {
+                literal != null && literal < 5 -> literal
+                entry.foldedPackage.contains(needle.text) || rawMatch -> 4
+                literal != null -> literal
+                raw.length >= 2 && latinNeedle.text.isNotBlank() &&
+                    entry.latinLabel.rank(latinNeedle) != null -> 6
+                raw.length >= 2 && corrected.any { entry.label.rank(it) != null } -> 7
+                else -> null
+            }
+            relevance?.let { RankedAppMatch(entry.app, it) }
+        }
+    }
+}
+
+/** Composition-owned single-entry cache; callers access on the worker dispatcher.
+ * A new catalog replaces the old prepared index. Equal immutable snapshots reuse it.
+ */
+internal class SmartAppIndexCache {
+    private var catalog: List<LaunchableApp>? = null
+    private var index: SmartAppIndex? = null
+
+    @Synchronized
+    fun forCatalog(apps: List<LaunchableApp>): SmartAppIndex {
+        val current = index
+        if (current != null && catalog == apps) return current
+        val prepared = SmartAppIndex(apps)
+        catalog = apps.toList()
+        index = prepared
+        return prepared
+    }
+}
+
+internal fun smartAppMatches(apps: List<LaunchableApp>, query: String): List<RankedAppMatch> =
+    SmartAppIndex(apps).matches(query)

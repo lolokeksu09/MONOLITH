@@ -28,9 +28,11 @@ internal fun WarmDrawerIcons(apps: List<LaunchableApp>, style: AppIconStyle) {
         if (candidates.isEmpty()) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             delay(350)
+            if (AppIconCache.budgetKiB() < ICON_CACHE_NORMAL_KIB) return@repeatOnLifecycle
             withContext(Dispatchers.IO) {
                 for (app in candidates) {
                     ensureActive()
+                    if (AppIconCache.budgetKiB() < ICON_CACHE_NORMAL_KIB) break
                     AppIconCache.load(context, app, style, sizePx)
                 }
             }

@@ -43,3 +43,7 @@ See [combined Lenovo QA checklist](QA_COMBINED_PREVIEW_2026-11-17.md) and [devic
 ## Next candidate — interaction controls
 
 Opt-in Orbit haptics and drawer search focus, independent swipe toggles, normal/fast/off HOME and Orbit motion. Not included in published beta.582; final CI and device acceptance required.
+
+## Next candidate — search preparation and memory budget
+
+Reuse prepared smart-search label fields for a catalog; retain literal matching and ranking semantics. Bound icon cache to 8/4/2 MiB according to memory state and lifecycle; suppress speculative warming when reduced. Device measurements pending; no speedup claimed.

@@ -26,6 +26,30 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class AppIconCacheInkFallbackTest {
+    @Test fun bitmapBudgetShrinksAndPreservesCurrentRenderContract() {
+        AppIconCache.invalidate(null)
+        AppIconCache.resizeBudget(ICON_CACHE_NORMAL_KIB)
+        try {
+            val apps = (1..12).map { LaunchableApp("test.budget$it/Main", "App $it", "test.budget$it", "Main") }
+            val bitmap = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+            apps.forEach { app ->
+                assertSame(bitmap, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 256) { bitmap })
+            }
+            assertTrue(AppIconCache.retainedKiB() > ICON_CACHE_MIN_KIB)
+            AppIconCache.resizeBudget(ICON_CACHE_MIN_KIB)
+            assertEquals(ICON_CACHE_MIN_KIB, AppIconCache.budgetKiB())
+            assertTrue(AppIconCache.retainedKiB() <= ICON_CACHE_MIN_KIB)
+            assertSame(bitmap, AppIconCache.loadRenderedIcon(apps.last(), AppIconStyle.ORIGINAL, 256) {
+                error("Most recent entry should survive budget shrink")
+            })
+            assertSame(bitmap, AppIconCache.loadRenderedIcon(apps.first(), AppIconStyle.ORIGINAL, 256) { bitmap })
+            assertTrue(AppIconCache.retainedKiB() <= ICON_CACHE_MIN_KIB)
+        } finally {
+            AppIconCache.invalidate(null)
+            AppIconCache.resizeBudget(ICON_CACHE_NORMAL_KIB)
+        }
+    }
+
     @Test fun transparentNativeMonochromeFallsBackToUnalteredSource() {
         val result = renderInkWithOriginalFallback(
             ColorDrawable(Color.RED),
