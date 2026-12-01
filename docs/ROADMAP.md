@@ -1,6 +1,6 @@
 # MONOLITH roadmap
 
-Updated 2026-11-30. **Latest published signed candidate:** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
+Updated 2026-12-01. **Latest published signed candidate:** [v0.25.1-beta.582](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.582) (2026-12-01; source `11a8e2e`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46621932518) verified permanent signing and published the APK. GitHub reports SHA-256 `ecdb26e554cb0fd587c31ca7c1e5e9e6d31aef0857accbe73b891afce477a691`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
 
 ## Current implementation plan
 
@@ -161,3 +161,15 @@ See [single-patch plan](PLAN_INTERACTION_CONTROLS.md). Owner deferred visual red
 ## MONOLITH Intelligence
 
 [Local learning implementation plan](PLAN_MONOLITH_INTELLIGENCE.md): one opt-in functional patch; preserve native icon fidelity, HOME layout, settings and signing. Prediction is bounded local statistical scoring; physical quality/latency acceptance remains open.
+
+## Current closeout — post-.582 functional series
+
+- [PR #85](https://github.com/lolokeksu09/MONOLITH/pull/85), merged `7230350`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46627680576) passed: Interaction controls: independent swipe switches, optional haptics and drawer autofocus, Normal/Fast/Off motion.
+- [PR #86](https://github.com/lolokeksu09/MONOLITH/pull/86), merged `0794aab`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46628848925) passed: Prepared search index and bounded 8/4/2 MiB icon LRU.
+- [PR #87](https://github.com/lolokeksu09/MONOLITH/pull/87), merged `f1a493c`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46629843564) passed: Opt-in local Intelligence: time context, sequence prediction, personalized smart search.
+- [PR #88](https://github.com/lolokeksu09/MONOLITH/pull/88), merged `e5174bb`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46631315479) passed: Optional letter navigation, last-app reopen, prediction-aware icon warming; corrected test syntax.
+- [PR #89](https://github.com/lolokeksu09/MONOLITH/pull/89), merged `7c72afb`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633014231) passed: Smart Shortcuts: repeated current app-published actions ranked by local usage.
+- [PR #91](https://github.com/lolokeksu09/MONOLITH/pull/91), merged `3221505`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633950905) passed: Pause-only catalog reuse, deferred speculative drawer work, lazy shortcut service.
+- [PR #93](https://github.com/lolokeksu09/MONOLITH/pull/93), merged `400b819`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46635317556) passed: Keyed Orbit icon slots, drag preview isolation, exact icon-cache hits, lifecycle-aware clock.
+
+All seven functional batches are merged and their exact PR checks passed. Stabilization candidate and fresh integrated main CI precede explicit signed beta dispatch. No newer APK is claimed until publication and signer verification. Then run [device acceptance](DEVICE_ACCEPTANCE.md), comparing the exact installed builds under matching settings. Do not equate green CI with physical acceptance. Premium redesign remains owner-deferred; no expansion of scope.

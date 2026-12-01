@@ -1,12 +1,23 @@
 # Changelog
 
-## Next beta candidate — Phase 3A–3B
+## Unreleased — post-.582 functional series
 
-- App-published quick actions in long-press menu when MONOLITH holds HOME role; no proprietary Motorola code.
-- Opt-in smart search with transliteration, initials and keyboard layout correction; alias-only matches require explicit tap.
-- Opt-in adaptive Orbit, retaining pins and hidden-app exclusions.
-- Later optimization and gesture PRs are not release claims until merged and included in a verified signed build. Detailed hardware checks remain open.
+- [PR #85](https://github.com/lolokeksu09/MONOLITH/pull/85), merged `7230350`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46627680576) passed: Interaction controls: independent swipe switches, optional haptics and drawer autofocus, Normal/Fast/Off motion.
+- [PR #86](https://github.com/lolokeksu09/MONOLITH/pull/86), merged `0794aab`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46628848925) passed: Prepared search index and bounded 8/4/2 MiB icon LRU.
+- [PR #87](https://github.com/lolokeksu09/MONOLITH/pull/87), merged `f1a493c`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46629843564) passed: Opt-in local Intelligence: time context, sequence prediction, personalized smart search.
+- [PR #88](https://github.com/lolokeksu09/MONOLITH/pull/88), merged `e5174bb`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46631315479) passed: Optional letter navigation, last-app reopen, prediction-aware icon warming; corrected test syntax.
+- [PR #89](https://github.com/lolokeksu09/MONOLITH/pull/89), merged `7c72afb`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633014231) passed: Smart Shortcuts: repeated current app-published actions ranked by local usage.
+- [PR #91](https://github.com/lolokeksu09/MONOLITH/pull/91), merged `3221505`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633950905) passed: Pause-only catalog reuse, deferred speculative drawer work, lazy shortcut service.
+- [PR #93](https://github.com/lolokeksu09/MONOLITH/pull/93), merged `400b819`, [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46635317556) passed: Keyed Orbit icon slots, drag preview isolation, exact icon-cache hits, lifecycle-aware clock.
+- Stabilization candidate: dismiss stale app-action sheets on hidden/removed apps and refresh shortcut requests on relevant package invalidation. Not published yet; final integration CI required. Hardware acceptance and measured performance remain open.
 
+## v0.25.1-beta.582 — independent launcher mechanisms
+
+- #81: app-published quick actions via Android LauncherApps, only with HOME host permission.
+- #82: opt-in smart search (transliteration, initials, keyboard layout correction) and adaptive Orbit. Alias-only matches still require explicit tap.
+- #83: package-scoped catalog and icon invalidation, bounded foreground icon warming.
+- #84: directional HOME gestures with deliberate thresholds, preserving native artwork.
+- [v0.25.1-beta.582](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.582) (2026-12-01; source `11a8e2e`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46621932518) verified permanent signing and published the APK. GitHub reports SHA-256 `ecdb26e554cb0fd587c31ca7c1e5e9e6d31aef0857accbe73b891afce477a691`; artifact bytes have not been independently checked.
 
 ## v0.25.1-beta.561 — architecture and stabilization (2026-11-30)
 

@@ -8,6 +8,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +54,18 @@ fun MonolithScreen(
     val orbitQuery = navigation.orbitQuery
     val orbitPinnedOnly = navigation.orbitPinnedOnly
     val selectedApp = navigation.selectedApp
+    // Resolve the transient selection against the current catalog. A removed or
+    // newly hidden app must not retain an actionable sheet or shortcut result.
+    val currentSelectedApp = remember(selectedApp, apps, hiddenApps) {
+        selectedApp?.let { selected ->
+            apps.firstOrNull { it.id == selected.id && it.id !in hiddenApps }
+        }
+    }
+    LaunchedEffect(selectedApp, currentSelectedApp) {
+        if (selectedApp != null && currentSelectedApp == null) {
+            navigation.dismissAppActions()
+        }
+    }
     val content = rememberLauncherContent(
         apps, preferences, launchStats, hiddenApps, orbitFavorites, query, debouncedQuery,
         intelligenceEvents, screen
@@ -157,12 +170,15 @@ fun MonolithScreen(
             )
         }
 
-        selectedApp?.let { app ->
-            val available = isDefaultHome && apps.any { it.id == app.id } && app.id !in hiddenApps
-            var shortcuts by remember(app, available, preferences.launchIntelligence) {
+        currentSelectedApp?.let { app ->
+            val available = isDefaultHome
+            val packageRevision by remember(app.packageName) {
+                derivedStateOf { AppIconCache.revisionFor(app.packageName) }
+            }
+            var shortcuts by remember(app, available, preferences.launchIntelligence, packageRevision) {
                 mutableStateOf(emptyList<AppTaskShortcut>())
             }
-            LaunchedEffect(app, available, preferences.launchIntelligence) {
+            LaunchedEffect(app, available, preferences.launchIntelligence, packageRevision) {
                 if (available) shortcuts = loadAppShortcuts(app)
             }
             // Rank only freshly queried app-published actions; never render a historical
