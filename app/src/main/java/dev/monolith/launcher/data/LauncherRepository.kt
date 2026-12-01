@@ -24,6 +24,8 @@ internal interface LauncherRepository {
     /** Null indicates a failed launch; failed launches must not record history. */
     fun launchApp(app: LaunchableApp): LaunchStats?
     suspend fun loadAppShortcuts(app: LaunchableApp): List<AppTaskShortcut> = emptyList()
+    suspend fun loadShortcutCandidates(app: LaunchableApp): List<AppTaskShortcut> =
+        loadAppShortcuts(app)
     fun launchShortcut(app: LaunchableApp, shortcutId: String): LaunchStats? = null
     fun writePreferences(value: LauncherPreferences)
     fun writeHiddenApps(ids: Set<String>)
@@ -73,6 +75,9 @@ internal class AndroidLauncherRepository(context: Context) : LauncherRepository 
 
     override suspend fun loadAppShortcuts(app: LaunchableApp): List<AppTaskShortcut> =
         withContext(Dispatchers.IO) { shortcuts.load(app) }
+
+    override suspend fun loadShortcutCandidates(app: LaunchableApp): List<AppTaskShortcut> =
+        withContext(Dispatchers.IO) { shortcuts.load(app, MAX_SHORTCUT_CANDIDATES) }
 
     override fun launchShortcut(app: LaunchableApp, shortcutId: String): LaunchStats? =
         if (shortcuts.launch(app, shortcutId)) stats.record(app.id) else null

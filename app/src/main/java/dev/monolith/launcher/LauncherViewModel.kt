@@ -82,19 +82,23 @@ internal class LauncherViewModel(
         return true
     }
 
-    suspend fun loadAppShortcuts(app: LaunchableApp) = repository.loadAppShortcuts(app)
+    suspend fun loadAppShortcuts(app: LaunchableApp) =
+        if (_state.value.preferences.launchIntelligence) repository.loadShortcutCandidates(app)
+        else repository.loadAppShortcuts(app)
 
     fun launchShortcut(app: LaunchableApp, shortcutId: String): Boolean {
         val next = repository.launchShortcut(app, shortcutId) ?: return false
-        recordSuccessfulLaunch(app, next)
+        recordSuccessfulLaunch(app, next, shortcutId)
         return true
     }
 
-    private fun recordSuccessfulLaunch(app: LaunchableApp, next: LaunchStats) {
+    private fun recordSuccessfulLaunch(app: LaunchableApp, next: LaunchStats,
+        shortcutId: String? = null) {
         statsRevision++
         val current = _state.value
         val events = if (current.preferences.launchIntelligence && app.id !in current.hiddenApps) {
-            appendLaunchEvent(current.intelligenceEvents, app.id, System.currentTimeMillis())
+            appendLaunchEvent(current.intelligenceEvents, app.id, System.currentTimeMillis(),
+                shortcutId = shortcutId)
                 .also(repository::writeIntelligence)
         } else current.intelligenceEvents
         _state.update { it.copy(launchStats = it.launchStats + (app.id to next),

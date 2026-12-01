@@ -93,6 +93,7 @@
     <string name="reference_move_down">Move %1$s down</string>
     <string name="reference_done">Done</string>
     <string name="app_task_shortcuts">Quick actions</string>
+    <string name="app_task_recommended">Recommended from local usage</string>
     <string name="shortcut_launch_failed">This action is no longer available</string>
     <string name="adaptive_orbit_toggle">Adaptive Orbit</string>
     <string name="adaptive_orbit_hint">Fill free slots using recent and frequent launches in MONOLITH. Pins stay in order.</string>
@@ -109,7 +110,7 @@
     <string name="launcher_motion_off">Off</string>
     <string name="launcher_motion_hint">Applies to HOME and Orbit. System reduced motion always takes priority.</string>
     <string name="launch_intelligence_toggle">MONOLITH Intelligence</string>
-    <string name="launch_intelligence_hint">Learn from launches made here to suggest apps by time and recent sequences, and personalize smart search. Stored only on this device. Turning off or clearing launch history deletes learned events.</string>
+    <string name="launch_intelligence_hint">Learn from launches made here to suggest apps by time and recent sequences, and personalize smart search and published quick actions. Stored only on this device. Turning off or clearing launch history deletes learned events.</string>
     <string name="drawer_quick_navigation_toggle">Quick drawer navigation</string>
     <string name="drawer_quick_navigation_hint">Jump to letters in alphabetical order or reopen the last app launched here.</string>
     <string name="drawer_navigate">Navigate</string>

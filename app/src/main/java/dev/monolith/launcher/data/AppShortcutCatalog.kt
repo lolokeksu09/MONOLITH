@@ -12,7 +12,7 @@ data class AppTaskShortcut(val id: String, val label: String)
 internal class AppShortcutCatalog(context: Context) {
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
 
-    fun load(app: LaunchableApp): List<AppTaskShortcut> {
+    fun load(app: LaunchableApp, limit: Int = MAX_VISIBLE_SHORTCUTS): List<AppTaskShortcut> {
         val service = launcherApps ?: return emptyList()
         return try {
             if (!service.hasShortcutHostPermission()) return emptyList()
@@ -29,7 +29,7 @@ internal class AppShortcutCatalog(context: Context) {
                     if (label.isBlank()) null else AppTaskShortcut(item.id, label)
                 }
                 .distinctBy { it.id }
-                .take(4)
+                .take(limit.coerceIn(0, MAX_SHORTCUT_CANDIDATES))
         } catch (_: SecurityException) {
             emptyList()
         } catch (_: IllegalStateException) {

@@ -13,6 +13,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class LaunchIntelligenceStoreTest {
+    @Test fun optionalShortcutIdentityRoundTripsAndOldEventsRemainReadable() {
+        val context = RuntimeEnvironment.getApplication()
+        val history = context.getSharedPreferences("monolith_intelligence", Context.MODE_PRIVATE)
+        val now = 1_800_000_000_000L
+        history.edit().clear().putString("events",
+            """[{"id":"pkg/Main","at":1799999999999,"slot":1}]""").commit()
+        val store = LaunchIntelligenceStore(context)
+        val old = LaunchEvent("pkg/Main", now - 1, 1)
+        assertEquals(listOf(old), store.read(now))
+        val action = LaunchEvent("pkg/Main", now, 1, "compose")
+        store.write(listOf(old, action))
+        assertEquals(listOf(old, action), LaunchIntelligenceStore(context).read(now))
+        store.write(emptyList())
+        assertFalse(history.contains("events"))
+    }
+
     @Test fun optInAndBoundedHistoryPersistAndClearWithoutChangingLegacyCounters() {
         val context = RuntimeEnvironment.getApplication()
         val prefs = context.getSharedPreferences("monolith_settings", Context.MODE_PRIVATE)

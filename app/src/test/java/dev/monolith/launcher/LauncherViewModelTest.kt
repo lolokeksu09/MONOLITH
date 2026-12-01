@@ -121,6 +121,34 @@ class LauncherViewModelTest {
     }
 
     @Test
+    fun intelligenceLearnsOnlySuccessfulShortcutActionsAndClearsWithHistory() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        model.setPreferences(LauncherPreferences(launchIntelligence = true))
+        repository.allowLaunch = false
+        assertFalse(model.launchShortcut(app, "compose"))
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        repository.allowLaunch = true
+        assertTrue(model.launchShortcut(app, "compose"))
+        assertTrue(model.launchApp(app))
+        assertEquals(listOf("compose", null), model.state.value.intelligenceEvents.map { it.shortcutId })
+        assertEquals(model.state.value.intelligenceEvents, repository.learned)
+        model.hide(app)
+        assertTrue(model.launchShortcut(app, "other"))
+        assertEquals(2, repository.learned.size)
+        model.setPreferences(LauncherPreferences())
+        assertTrue(repository.learned.isEmpty())
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        assertEquals(3L, model.state.value.launchStats.getValue(app.id).count)
+        model.unhide(app)
+        model.setPreferences(LauncherPreferences(launchIntelligence = true))
+        assertTrue(model.launchShortcut(app, "compose"))
+        model.clearLaunchHistory()
+        assertTrue(repository.learned.isEmpty())
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+    }
+
+    @Test
     fun refreshFailureRetainsLastCatalogAndRetryRecovers() {
         val repository = FakeLauncherRepository()
         val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
@@ -229,6 +257,9 @@ class LauncherViewModelTest {
             recordedLaunches++
             return LaunchStats(recordedLaunches.toLong(), 100L)
         }
+
+        override fun launchShortcut(app: LaunchableApp, shortcutId: String): LaunchStats? =
+            launchApp(app)
 
         override fun writePreferences(value: LauncherPreferences) = Unit
         override fun writeHiddenApps(ids: Set<String>) = Unit

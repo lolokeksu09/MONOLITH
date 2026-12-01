@@ -66,7 +66,8 @@ internal fun LauncherAppActionsSheet(
     onHideApp: (LaunchableApp) -> Unit,
     onDismiss: () -> Unit,
     shortcuts: List<AppTaskShortcut> = emptyList(),
-    onLaunchShortcut: (AppTaskShortcut) -> Unit = {}
+    onLaunchShortcut: (AppTaskShortcut) -> Unit = {},
+    recommendedShortcutIds: Set<String> = emptySet()
 ) {
     ModalBottomSheet(onDismissRequest = { onDismiss() }, containerColor = Panel) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 28.dp)) {
@@ -81,6 +82,10 @@ internal fun LauncherAppActionsSheet(
                 shortcuts.forEach { shortcut ->
                     TextButton(onClick = { onLaunchShortcut(shortcut) }) {
                         Text(shortcut.label)
+                    }
+                    if (shortcut.id in recommendedShortcutIds) {
+                        Text(stringResource(R.string.app_task_recommended), color = Muted,
+                            fontSize = 11.sp, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
