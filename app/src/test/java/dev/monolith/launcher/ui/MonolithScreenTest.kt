@@ -1,5 +1,6 @@
 package dev.monolith.launcher.ui
 
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.test.performScrollTo
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LauncherMotion
 import dev.monolith.launcher.data.AppTaskShortcut
+import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
@@ -75,7 +77,9 @@ class MonolithScreenTest {
         onLaunch: (LaunchableApp) -> Unit = {},
         isDefaultHome: Boolean = true,
         loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
-        onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> }
+        onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> },
+        intelligenceEvents: List<LaunchEvent> = emptyList(),
+        hiddenAppsState: State<Set<String>>? = null
     ) {
         composeRule.setContent {
             MonolithScreen(
@@ -83,7 +87,7 @@ class MonolithScreenTest {
                 preferences = currentPreferences.value,
                 homeRequestGeneration = homeRequest.value,
                 launchStats = launchStats,
-                hiddenApps = hiddenApps,
+                hiddenApps = hiddenAppsState?.value ?: hiddenApps,
                 orbitFavorites = currentFavorites.value,
                 loading = loading,
                 loadError = loadError,
@@ -98,7 +102,8 @@ class MonolithScreenTest {
                 onUnhideApp = {},
                 onClearLaunchHistory = onClearLaunchHistory,
                 loadAppShortcuts = loadAppShortcuts,
-                onLaunchShortcut = onLaunchShortcut
+                onLaunchShortcut = onLaunchShortcut,
+                intelligenceEvents = intelligenceEvents
             )
         }
     }
@@ -672,6 +677,31 @@ class MonolithScreenTest {
         assertEquals(listOf(appAlpha to task), launched)
         composeRule.onNodeWithText("ALL APPS ↑").assertExists()
         composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+    }
+
+    @Test
+    fun learnedShortcutIsOfferedAndHiddenAppDismissesActionSheet() {
+        currentPreferences.value = LauncherPreferences(launchIntelligence = true,
+            drawerQuickNavigation = true, smartDrawerSearch = true)
+        val hidden = mutableStateOf<Set<String>>(emptySet())
+        val actions = (1..5).map { AppTaskShortcut("action$it", "Action $it") }
+        val now = System.currentTimeMillis()
+        val events = listOf(LaunchEvent(appAlpha.id, now - 60_000L, 1, "action5"),
+            LaunchEvent(appAlpha.id, now - 120_000L, 1, "action5"))
+        launchMonolith(hiddenAppsState = hidden, intelligenceEvents = events,
+            loadAppShortcuts = { app -> if (app.id == appAlpha.id) actions else emptyList() })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Action 5").assertExists()
+        composeRule.onNodeWithText("Recommended from local usage").assertExists()
+        composeRule.onNodeWithText("Action 4").assertDoesNotExist()
+        composeRule.runOnIdle { hidden.value = setOf(appAlpha.id) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Action 5").assertDoesNotExist()
+        composeRule.onNodeWithText("Pin to Orbit").assertDoesNotExist()
+        composeRule.onNodeWithText("Alpha").assertDoesNotExist()
+        composeRule.onNodeWithText("Beta").assertExists()
     }
 
     @Test

@@ -2,7 +2,7 @@
 
 Target: Lenovo Legion Y70 with Motorola Android 16 firmware. For each check, record date, firmware, tested signed APK tag and pass/fail evidence. CI success is not device success.
 
-**Latest published production-signed candidate (release metadata):** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. **Exact installed build and device acceptance remain unverified.**
+**Latest published production-signed candidate (release metadata):** [v0.25.1-beta.582](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.582) (2026-12-01; source `11a8e2e`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46621932518) verified permanent signing and published the APK. GitHub reports SHA-256 `ecdb26e554cb0fd587c31ca7c1e5e9e6d31aef0857accbe73b891afce477a691`; artifact bytes have not been independently checked. **Exact installed build and physical acceptance remain unverified.**
 
 **2026-11-12 screenshot-only checkpoint:** Four user-provided images show collapsed/expanded Orbit, All Apps and Settings. See [the screenshot QA evidence record](QA_0.20_SCREENSHOT_2026-11-12.md). This is a **partial visual rendering observation, not a hardware QA pass**: installed release identity, gestures, install-over, HOME recovery, TalkBack and actual responsiveness remain unverified. **All device-test checkboxes below remain open.**
 
@@ -156,3 +156,17 @@ Apply these checks to the exact signed [v0.19.0-beta.414](https://github.com/lol
 - [ ] Measure cold start, scroll responsiveness and orbit animation smoothness. Compare first opening after process start with later openings and check late icon pop-in or frame drops.
 
 Never uninstall the stock HOME app; keep a working system fallback.
+
+## Post-.582 combined candidate — device acceptance (NOT RUN)
+
+Record exact installed version/code, firmware, signer continuity and APK digest. Candidate must be published before production install-over. Never uninstall or clear app data for an update. Use an isolated Preview if destructive fixture setup is necessary.
+
+- [ ] Settings: original defaults and saved icon mode, favorites and hidden IDs survive update; toggle haptics, HOME and drawer gestures, autofocus, motion modes; verify accessibility and actual keyboard visibility.
+- [ ] Search: English/Russian, transliteration, keyboard layout, initials, literal unique IME, repeated typing/clearing, hidden exclusions, all sort modes.
+- [ ] Intelligence: initially off; repeated real launcher-local launches; test time context, sequence predictions, pinned priority, hidden apps and no automatic launches; disable/clear only after consent for losing learned history.
+- [ ] Smart Shortcuts: real published shortcuts on default HOME, repeat a shortcut, observe recommendation; revoke HOME role via normal Android settings and check absence; hide/remove a synthetic app with its action sheet open. No fictitious app-published actions.
+- [ ] Quick navigation: letters in A-Z/Z-A, no alphabet jumps for nonalphabetic sorting, reopen latest visible app, preserve query/scroll transitions.
+- [ ] Performance: same device, screen scale, icon style, power/thermal conditions and app population; record at least three warm observations per build, plus separately controlled cold starts only on isolated test target. Measure frame timing while scrolling and opening/collapsing Orbit; record PSS and energy observation under matched use. Existing read-only collector does not measure cold launch or energy. No forced stops of production launcher in this checklist.
+- [ ] Package change and recovery: install/update/remove a test app while HOME active and stopped, verify catalog and icon freshness; interruption, exit-motion gestures, rotation, TalkBack and stock HOME fallback.
+
+Source/CI evidence: all seven PRs passed; #93 Lint inventory contains 12 warnings (DataExtractionRules 1, GradleDependency 6, NewerVersionAvailable 2, OldTargetApi 1, PluralsCandidate 1, UseKtx 1). These do not certify physical behavior. No authorized emulator/device execution observed in this session. Keep all physical items open.
