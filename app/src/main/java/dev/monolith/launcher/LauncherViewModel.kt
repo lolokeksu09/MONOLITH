@@ -148,6 +148,24 @@ internal class LauncherViewModel(
     }
 
     fun refreshApps() {
+        pruneIntelligenceHistory()
+        refreshCatalog(null)
+    }
+
+    /** Reuse a ready catalog or an active scan on pause-only resumes.
+     * Recovery after STOPPED, explicit retry, and package updates retain
+     * their existing authoritative refresh behavior.
+     */
+    fun refreshForResume(recoveryRequired: Boolean) {
+        pruneIntelligenceHistory()
+        val current = _state.value
+        if (recoveryRequired ||
+            (refreshJob?.isActive != true && (current.loading || current.loadError))) {
+            refreshCatalog(null)
+        }
+    }
+
+    private fun pruneIntelligenceHistory() {
         val current = _state.value
         if (current.preferences.launchIntelligence) {
             val retained = retainLaunchEvents(current.intelligenceEvents, System.currentTimeMillis())
@@ -156,7 +174,6 @@ internal class LauncherViewModel(
                 _state.update { it.copy(intelligenceEvents = retained) }
             }
         }
-        refreshCatalog(null)
     }
 
     fun refreshChangedPackages(packages: Set<String>?) {

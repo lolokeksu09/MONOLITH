@@ -59,3 +59,7 @@ Optional drawer navigation for current alphabetical groups and latest visible la
 ## Next candidate — Smart Shortcuts
 
 Opt-in Intelligence also learns successful app-published shortcut IDs in the existing bounded local event log. Re-rank currently available shortcuts by repeated launches, current time bucket and recency; keep up to four visible actions. Missing/disabled shortcuts are never synthesized. Existing history clear/disable removes learned IDs. No additional permission, network, automatic action or UI redesign. Final CI and physical shortcut acceptance pending.
+
+## Next candidate — startup work scheduling
+
+Reuse a completed catalog or in-flight scan on pause-only resume; retain full recovery after actual Activity stop, cold start, HOME-role change and explicit retry. Defer speculative drawer projection to the first HOME frame, compute immediately when opened and skip in settings. Resolve shortcut host service lazily. Actual cold/warm timing is not yet measured.
