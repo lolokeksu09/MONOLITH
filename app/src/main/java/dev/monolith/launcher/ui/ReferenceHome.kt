@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,7 +61,6 @@ import dev.monolith.launcher.R
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LaunchableApp
 import java.time.LocalDateTime
-import kotlin.math.abs
 import kotlinx.coroutines.delay
 
 @Composable
@@ -113,31 +113,36 @@ fun ReferenceHome(
         orbitOpen = false
         onAllApps()
     }
+    val latestOpenDrawer by rememberUpdatedState(openDrawer)
     val pageState = stringResource(R.string.reference_page_state, page + 1, 2)
 
     Box(
         Modifier.fillMaxSize().background(Ink)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .pointerInput(page, orbitOpen) {
-                var dx = 0f
-                var dy = 0f
+                val swipe = HomeSwipeTracker()
                 detectDragGestures(
-                    onDragStart = { dx = 0f; dy = 0f },
+                    onDragStart = { swipe.reset() },
                     onDrag = { change, drag ->
-                        dx += drag.x
-                        dy += drag.y
+                        swipe.move(drag.x / density, drag.y / density)
                         change.consume()
                     },
                     onDragEnd = {
-                        val horizontal = abs(dx) > abs(dy) * 1.25f && abs(dx) > 70.dp.toPx()
-                        if (horizontal) {
-                            page = if (dx < 0f) 1 else 0
-                            orbitOpen = false
-                        } else if (dy < -74.dp.toPx() && abs(dy) > abs(dx)) {
-                            openDrawer()
+                        when (swipe.finish(page, orbitOpen)) {
+                            HomeSwipeAction.SHOW_EDITORIAL -> {
+                                page = 1
+                                orbitOpen = false
+                            }
+                            HomeSwipeAction.SHOW_MINIMAL -> {
+                                page = 0
+                                orbitOpen = false
+                            }
+                            HomeSwipeAction.OPEN_DRAWER -> latestOpenDrawer()
+                            HomeSwipeAction.COLLAPSE_ORBIT -> orbitOpen = false
+                            HomeSwipeAction.NONE -> Unit
                         }
                     },
-                    onDragCancel = { dx = 0f; dy = 0f }
+                    onDragCancel = { swipe.reset() }
                 )
             }
     ) {
