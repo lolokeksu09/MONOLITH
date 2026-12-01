@@ -53,6 +53,19 @@ fun MonolithScreen(
     val orbitQuery = navigation.orbitQuery
     val orbitPinnedOnly = navigation.orbitPinnedOnly
     val selectedApp = navigation.selectedApp
+    // Resolve the transient selection against the authoritative current catalog.
+    // A package refresh can remove, rename or hide an app while its sheet is open.
+    val currentActionApp = remember(selectedApp, apps, hiddenApps) {
+        selectedApp?.let { selected ->
+            apps.firstOrNull { it.id == selected.id && it.id !in hiddenApps }
+        }
+    }
+    LaunchedEffect(selectedApp, currentActionApp) {
+        if (selectedApp != null && currentActionApp == null &&
+            navigation.selectedApp == selectedApp) {
+            navigation.dismissAppActions()
+        }
+    }
     val content = rememberLauncherContent(
         apps, preferences, launchStats, hiddenApps, orbitFavorites, query, debouncedQuery,
         intelligenceEvents, screen
@@ -157,8 +170,8 @@ fun MonolithScreen(
             )
         }
 
-        selectedApp?.let { app ->
-            val available = isDefaultHome && apps.any { it.id == app.id } && app.id !in hiddenApps
+        currentActionApp?.let { app ->
+            val available = isDefaultHome
             var shortcuts by remember(app, available, preferences.launchIntelligence) {
                 mutableStateOf(emptyList<AppTaskShortcut>())
             }

@@ -1,12 +1,28 @@
 # Changelog
 
-## Next beta candidate — Phase 3A–3B
+## Unreleased — Intelligence and performance beta candidate
 
-- App-published quick actions in long-press menu when MONOLITH holds HOME role; no proprietary Motorola code.
-- Opt-in smart search with transliteration, initials and keyboard layout correction; alias-only matches require explicit tap.
-- Opt-in adaptive Orbit, retaining pins and hidden-app exclusions.
-- Later optimization and gesture PRs are not release claims until merged and included in a verified signed build. Detailed hardware checks remain open.
+All seven functional batches below have merged and passed their respective PR checks. A new permanently signed APK has not been published as of this preparation.
 
+| PR | Scope | Passing CI |
+| --- | --- | --- |
+| #85 | Gesture switches, haptics, drawer focus, motion settings | [46627680576](https://github.com/lolokeksu09/MONOLITH/actions/runs/46627680576) |
+| #86 | Prepared smart search index and adaptive icon cache | [46628848925](https://github.com/lolokeksu09/MONOLITH/actions/runs/46628848925) |
+| #87 | Opt-in Intelligence, time/session predictions and personalized search | [46629843564](https://github.com/lolokeksu09/MONOLITH/actions/runs/46629843564) |
+| #88 | Optional letter jumps, reopen last visible app, predicted icon warming | [46631315479](https://github.com/lolokeksu09/MONOLITH/actions/runs/46631315479) |
+| #89 | Smart Shortcuts in existing app-action sheet | [46633014231](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633014231) |
+| #91 | Resume scan reuse, deferred drawer projection, lazy shortcut service | [46633950905](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633950905) |
+| #93 | Keyed Orbit slots, drag preview isolation, lifecycle clock and bitmap identity | [46635317556](https://github.com/lolokeksu09/MONOLITH/actions/runs/46635317556) |
+
+Stabilization candidate: dismiss obsolete app-action sheets on hidden/removal changes; rebind metadata to current catalog. Combined preference/history and shortcut UI regressions. Final CI, permanent-signed publication and physical acceptance are separate gates.
+
+## v0.25.1-beta.582 — Motorola-inspired independent features (2026-12-01)
+
+- PR #81: Android app-published shortcuts via LauncherApps; explicit long-press action.
+- PR #82: opt-in smart search and adaptive Orbit.
+- PR #83: targeted package/icon invalidation and bounded foreground icon warming.
+- PR #84: directional HOME gestures with deliberate direction locking.
+- Published [signed beta.582](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.582), source `11a8e2e`, [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46621932518). Permanent signing and publication succeeded. Device acceptance remains open.
 
 ## v0.25.1-beta.561 — architecture and stabilization (2026-11-30)
 

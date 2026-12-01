@@ -57,9 +57,19 @@ fi
   "${adb_cmd[@]}" shell pm path "$package"
   "${adb_cmd[@]}" shell dumpsys package "$package" | grep -m 3 -E 'versionCode=|versionName=|firstInstallTime=' || true
   if [[ "$launch" == "--launch" ]]; then
-    printf '\n=== ACTIVITY START (WARM, NOT COLD) ===\n'
-    "${adb_cmd[@]}" shell am start -W -n "$package/dev.monolith.launcher.MainActivity"
+    printf '\n=== ACTIVITY START OBSERVATIONS (NO FORCE STOP) ===\n'
+    for attempt in 1 2 3; do
+      printf '\nAttempt %s; process before start: ' "$attempt"
+      if "${adb_cmd[@]}" shell pidof "$package" | grep -q '[0-9]'; then
+        printf 'present (may be hot or warm)\n'
+      else
+        printf 'absent or unknown (not a controlled cold-start sample)\n'
+      fi
+      "${adb_cmd[@]}" shell am start -W -n "$package/dev.monolith.launcher.MainActivity"
+    done
   fi
+  printf '\n=== PROCESS MEMORY (IF RUNNING) ===\n'
+  "${adb_cmd[@]}" shell dumpsys meminfo "$package" || true
   printf '\n=== FRAMESTATS (IF PROCESS HAS RENDERED) ===\n'
   "${adb_cmd[@]}" shell dumpsys gfxinfo "$package" framestats || true
   printf '\n=== PENDING MANUAL CHECKS ===\n'
