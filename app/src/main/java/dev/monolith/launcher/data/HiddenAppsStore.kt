@@ -19,10 +19,11 @@ class HiddenAppsStore(context: Context) {
 
     fun read(): Set<String> = runCatching {
         val array = JSONArray(prefs.getString("ids", "[]") ?: "[]")
-        require(array.length() <= 2048)
+        // Older writers never capped the count. Read every valid stored ID
+        // instead of silently exposing all hidden apps above an arbitrary limit.
         buildSet {
             repeat(array.length()) { index ->
-                val id = array.getString(index)
+                val id = array.opt(index) as? String ?: return@repeat
                 if (id.isNotBlank() && id.length <= 512) add(id)
             }
         }

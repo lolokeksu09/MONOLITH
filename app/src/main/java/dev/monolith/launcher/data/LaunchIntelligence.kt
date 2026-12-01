@@ -6,7 +6,8 @@ import java.time.ZoneId
 /** Only successful launcher-owned launches; no query text, content or device-wide usage. */
 data class LaunchEvent(
     val appId: String, val atMillis: Long, val timeSlot: Int,
-    val shortcutId: String? = null
+    val shortcutId: String? = null,
+    val endsSession: Boolean = false
 )
 
 internal const val MAX_INTELLIGENCE_EVENTS = 128
@@ -27,6 +28,16 @@ internal fun appendLaunchEvent(events: List<LaunchEvent>, appId: String, now: Lo
     retainLaunchEvents(events + LaunchEvent(appId, now, localTimeSlot(now, zone),
         shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 }), now)
 
+/** Mark only the preceding visible event; do not record a hidden app ID,
+ * shortcut ID, or timestamp. Persist the boundary across process recreation.
+ */
+internal fun breakLaunchSession(events: List<LaunchEvent>, now: Long): List<LaunchEvent> {
+    val retained = retainLaunchEvents(events, now)
+    val last = retained.lastOrNull() ?: return retained
+    if (last.endsSession || now - last.atMillis > INTELLIGENCE_SESSION_MS) return retained
+    return retained.dropLast(1) + last.copy(endsSession = true)
+}
+
 /** A positive recommendation needs repeated evidence, not just a single launch.
  * Four six-hour local-time buckets and adjacent launches in 20-minute sessions.
  * Transition evidence is weighted more strongly than time-of-day frequency.
@@ -38,11 +49,11 @@ internal fun launchIntelligenceScores(events: List<LaunchEvent>, now: Long,
     val timeCounts = history.filter { it.timeSlot == slot && it.appId !in hiddenIds }
         .groupingBy { it.appId }.eachCount()
     val previous = history.lastOrNull()?.takeIf {
-        now - it.atMillis <= INTELLIGENCE_SESSION_MS && it.appId !in hiddenIds
+        !it.endsSession && now - it.atMillis <= INTELLIGENCE_SESSION_MS && it.appId !in hiddenIds
     }
     val transitions = if (previous == null) emptyMap() else history.zipWithNext()
         .filter { (from, to) ->
-            from.appId == previous.appId && from.appId != to.appId &&
+            !from.endsSession && from.appId == previous.appId && from.appId != to.appId &&
                 to.appId !in hiddenIds && to.atMillis - from.atMillis <= INTELLIGENCE_SESSION_MS
         }.map { (_, to) -> to.appId }.groupingBy { it }.eachCount()
     return (timeCounts.keys + transitions.keys).associateWith { id ->

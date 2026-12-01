@@ -19,8 +19,12 @@ private val transliteration = mapOf(
     'э' to "e", 'ю' to "yu", 'я' to "ya"
 )
 
+// Preserve Russian й (including canonically decomposed input); its breve
+// distinguishes a letter, unlike optional accents in Latin labels. Keep ё/е
+// tolerance and existing transliteration/layout behavior.
 private fun fold(value: String): String = marks.replace(
-    Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD), ""
+    Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace("и\u0306", "й"), ""
 ).trim()
 
 private fun tokens(value: String): List<String> =
@@ -60,7 +64,7 @@ private class SearchQuery(val text: String) {
 }
 
 private class SearchEntry(val app: LaunchableApp) {
-    val rawLabel = app.label.lowercase(Locale.ROOT)
+    val rawLabel = Normalizer.normalize(app.label.lowercase(Locale.ROOT), Normalizer.Form.NFC)
     val rawPackage = app.packageName.lowercase(Locale.ROOT)
     val label = SearchLabel(fold(app.label))
     val foldedPackage = fold(app.packageName)
@@ -72,7 +76,7 @@ internal class SmartAppIndex(apps: List<LaunchableApp>) {
     private val entries = apps.map(::SearchEntry)
 
     fun matches(query: String, hiddenIds: Set<String> = emptySet()): List<RankedAppMatch> {
-        val raw = query.trim().lowercase(Locale.ROOT)
+        val raw = Normalizer.normalize(query.trim().lowercase(Locale.ROOT), Normalizer.Form.NFC)
         val needle = SearchQuery(fold(raw))
         if (needle.text.isBlank()) {
             return entries.asSequence().filter { it.app.id !in hiddenIds }

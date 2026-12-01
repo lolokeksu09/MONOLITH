@@ -8,11 +8,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.awaitCancellation
 import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
@@ -172,12 +177,26 @@ fun MonolithScreen(
 
         currentActionApp?.let { app ->
             val available = isDefaultHome
-            var shortcuts by remember(app, available, preferences.launchIntelligence) {
+            val owner = LocalLifecycleOwner.current
+            // A package can change its published actions without changing the app label/ID.
+            val packageRevision by remember(app.packageName) {
+                derivedStateOf { AppIconCache.revisionFor(app.packageName) }
+            }
+            val shortcutState = remember(app, available, preferences.launchIntelligence, packageRevision) {
                 mutableStateOf(emptyList<AppTaskShortcut>())
             }
-            LaunchedEffect(app, available, preferences.launchIntelligence) {
-                if (available) shortcuts = loadAppShortcuts(app)
+            LaunchedEffect(owner, app, available, preferences.launchIntelligence, packageRevision) {
+                if (available) owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    try {
+                        shortcutState.value = loadAppShortcuts(app)
+                        awaitCancellation()
+                    } finally {
+                        // Never carry actions from the previous foreground session.
+                        shortcutState.value = emptyList()
+                    }
+                }
             }
+            val shortcuts = shortcutState.value
             // Rank only freshly queried app-published actions; never render a historical
             // shortcut ID as an executable action. Scope history to the selected activity.
             val recommended = remember(app, available, shortcuts, intelligenceEvents,

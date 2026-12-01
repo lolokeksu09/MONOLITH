@@ -730,6 +730,24 @@ class MonolithScreenTest {
     }
 
     @Test
+    fun openActionSheetReloadsAfterSamePackageInvalidation() {
+        val published = mutableStateOf(listOf(AppTaskShortcut("old", "Old action")))
+        launchMonolith(loadAppShortcuts = { published.value })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Old action").assertExists()
+        composeRule.runOnIdle {
+            published.value = listOf(AppTaskShortcut("new", "New action"))
+            AppIconCache.invalidate(appAlpha.packageName)
+        }
+        composeRule.waitUntil(5_000) {
+            runCatching { composeRule.onNodeWithText("New action").assertExists() }.isSuccess
+        }
+        composeRule.onNodeWithText("Old action").assertDoesNotExist()
+    }
+
+    @Test
     fun nonDefaultHomeKeepsExistingActionsWithoutQueryingTaskShortcuts() {
         var queried = false
         launchMonolith(isDefaultHome = false, loadAppShortcuts = {

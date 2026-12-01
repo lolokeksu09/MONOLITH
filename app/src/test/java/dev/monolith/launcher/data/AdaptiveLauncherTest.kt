@@ -43,6 +43,20 @@ class AdaptiveLauncherTest {
         assertEquals(listOf(maps), projectDrawerApps(request(catalog, "goo map")))
     }
 
+    @Test fun cyrillicShortIStaysDistinctAndCanonicalFormsMatch() {
+        val short = app("short", "Май")
+        val ordinary = app("ordinary", "Маи")
+        val catalog = listOf(ordinary, short)
+        assertEquals(listOf(RankedAppMatch(short, 0)), smartAppMatches(catalog, "май"))
+        assertEquals(listOf(RankedAppMatch(ordinary, 0)), smartAppMatches(catalog, "маи"))
+        assertEquals(listOf(RankedAppMatch(short, 0)), smartAppMatches(catalog, "маи\u0306"))
+        assertEquals(listOf(short), projectDrawerApps(request(catalog, "may")))
+        val cafe = app("cafe", "Café")
+        val tree = app("tree", "Ёлка")
+        assertEquals(listOf(cafe), projectDrawerApps(request(listOf(cafe), "cafe")))
+        assertEquals(listOf(tree), projectDrawerApps(request(listOf(tree), "елка")))
+    }
+
     @Test fun hiddenAppsDisabledSearchAndLegacyModeRemainAuthoritative() {
         val telegram = app("tg", "Телеграм")
         val catalog = listOf(telegram)

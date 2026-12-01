@@ -183,6 +183,8 @@ class LauncherViewModelTest {
         model.hide(app)
         assertTrue(model.launchShortcut(app, "other"))
         assertEquals(2, repository.learned.size)
+        assertTrue(repository.learned.last().endsSession)
+        assertEquals(listOf("compose", null), repository.learned.map { it.shortcutId })
         model.setPreferences(LauncherPreferences())
         assertTrue(repository.learned.isEmpty())
         assertTrue(model.state.value.intelligenceEvents.isEmpty())

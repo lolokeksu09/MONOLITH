@@ -22,7 +22,7 @@ class LaunchIntelligenceStoreTest {
         val store = LaunchIntelligenceStore(context)
         val old = LaunchEvent("pkg/Main", now - 1, 1)
         assertEquals(listOf(old), store.read(now))
-        val action = LaunchEvent("pkg/Main", now, 1, "compose")
+        val action = LaunchEvent("pkg/Main", now, 1, "compose", endsSession = true)
         store.write(listOf(old, action))
         assertEquals(listOf(old, action), LaunchIntelligenceStore(context).read(now))
         store.write(emptyList())
