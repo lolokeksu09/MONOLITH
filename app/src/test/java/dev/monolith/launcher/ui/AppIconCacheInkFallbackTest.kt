@@ -245,6 +245,43 @@ class AppIconCacheInkFallbackTest {
         }
     }
 
+    @Test fun revisionCapRollsGlobalEpochWithoutPublishingOldInFlightArt() {
+        val app = LaunchableApp("test.cap/Activity", "Cap", "test.cap", "Activity")
+        val stale = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        val fresh = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+        AppIconCache.invalidate(null)
+        try {
+            val before = AppIconCache.revisionFor(null)
+            repeat(AppIconCache.MAX_PACKAGE_REVISIONS) { index ->
+                AppIconCache.invalidate("test.cap.$index")
+            }
+            assertEquals(before, AppIconCache.revisionFor(null))
+            assertNull(AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) {
+                AppIconCache.invalidate("test.cap.overflow")
+                stale
+            })
+            assertTrue(before != AppIconCache.revisionFor(null))
+            assertSame(fresh, AppIconCache.loadRenderedIcon(app, AppIconStyle.ORIGINAL, 64) { fresh })
+        } finally {
+            AppIconCache.invalidate(null)
+        }
+    }
+
+    @Test fun backgroundTrimCannotIncreasePreviouslyReducedCache() {
+        val before = AppIconCache.budgetKiB()
+        try {
+            AppIconCache.resizeBudget(ICON_CACHE_NORMAL_KIB)
+            val application = org.robolectric.RuntimeEnvironment.getApplication()
+            application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND)
+            assertEquals(ICON_CACHE_MIN_KIB, AppIconCache.budgetKiB())
+            AppIconCache.shrinkBudget(ICON_CACHE_REDUCED_KIB)
+            application.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+            assertEquals(ICON_CACHE_MIN_KIB, AppIconCache.budgetKiB())
+        } finally {
+            AppIconCache.resizeBudget(before)
+        }
+    }
+
     @Test fun invalidationStartsFreshFlightBeforeOldRenderCompletes() {
         val app = LaunchableApp("test.generations/Activity", "Generations", "test.generations", "Activity")
         val old = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)

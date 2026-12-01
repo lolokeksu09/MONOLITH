@@ -19,17 +19,19 @@ import androidx.compose.ui.unit.sp
 import dev.monolith.launcher.R
 import dev.monolith.launcher.data.DrawerProjectionRequest
 import dev.monolith.launcher.data.LaunchableApp
+import dev.monolith.launcher.data.LaunchStats
 
 /** Optional action menu, scoped to the current unfiltered published result. */
 @Composable
 internal fun DrawerNavigationMenu(
     apps: List<LaunchableApp>,
     request: DrawerProjectionRequest,
+    launchStats: Map<String, LaunchStats>,
     onJump: (Int) -> Unit,
     onLaunch: (LaunchableApp) -> Unit
 ) {
     val letters = remember(apps, request.sort) { drawerLetterTargets(apps, request.sort) }
-    val recent = remember(apps, request.stats) { lastVisibleDrawerApp(apps, request.stats) }
+    val recent = remember(apps, launchStats) { lastVisibleDrawerApp(apps, launchStats) }
     var open by remember(request, apps) { mutableStateOf(false) }
     if (letters.isEmpty() && recent == null) return
     Box {

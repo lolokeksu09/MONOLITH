@@ -143,7 +143,8 @@ fun MonolithScreen(
                     onQueryChange = navigation::updateQuery,
                     onPreferencesChange = onPreferencesChange,
                     launchAndReturnHome = launchAndReturnHome,
-                    onAppActions = navigation::showAppActions
+                    onAppActions = navigation::showAppActions,
+                    launchStats = launchStats
                 )
                 Screen.SETTINGS -> LauncherSettingsScreen(
                     preferences, hiddenApps, isDefaultHome, onPreferencesChange,
