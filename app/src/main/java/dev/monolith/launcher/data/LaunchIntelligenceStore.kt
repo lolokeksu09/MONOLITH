@@ -16,7 +16,8 @@ internal class LaunchIntelligenceStore(context: Context) {
             (maxOf(0, array.length() - MAX_INTELLIGENCE_EVENTS) until array.length()).mapNotNull { i ->
                 val row = array.optJSONObject(i) ?: return@mapNotNull null
                 LaunchEvent(row.optString("id"), row.optLong("at", 0), row.optInt("slot", -1),
-                    row.optString("shortcut", "").takeIf { it.isNotBlank() && it.length <= 1024 })
+                    row.optString("shortcut", "").takeIf { it.isNotBlank() && it.length <= 1024 },
+                    row.optBoolean("endsSession", false))
             }
         }.getOrDefault(emptyList())
         val retained = retainLaunchEvents(parsed, now)
@@ -34,6 +35,7 @@ internal class LaunchIntelligenceStore(context: Context) {
                     event.shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 }?.let {
                         row.put("shortcut", it)
                     }
+                    if (event.endsSession) row.put("endsSession", true)
                     array.put(row)
                 }
                 putString("events", array.toString())

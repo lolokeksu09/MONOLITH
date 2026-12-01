@@ -7,6 +7,7 @@ import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.retainLaunchEvents
 import dev.monolith.launcher.data.appendLaunchEvent
+import dev.monolith.launcher.data.breakLaunchSession
 import dev.monolith.launcher.data.AndroidLauncherRepository
 import dev.monolith.launcher.data.LauncherRepository
 import dev.monolith.launcher.data.LaunchableApp
@@ -96,10 +97,13 @@ internal class LauncherViewModel(
         shortcutId: String? = null) {
         statsRevision++
         val current = _state.value
-        val events = if (current.preferences.launchIntelligence && app.id !in current.hiddenApps) {
-            appendLaunchEvent(current.intelligenceEvents, app.id, System.currentTimeMillis(),
-                shortcutId = shortcutId)
-                .also(repository::writeIntelligence)
+        val events = if (current.preferences.launchIntelligence) {
+            val now = System.currentTimeMillis()
+            val nextEvents = if (app.id in current.hiddenApps)
+                breakLaunchSession(current.intelligenceEvents, now)
+            else appendLaunchEvent(current.intelligenceEvents, app.id, now, shortcutId = shortcutId)
+            if (nextEvents != current.intelligenceEvents) repository.writeIntelligence(nextEvents)
+            nextEvents
         } else current.intelligenceEvents
         _state.update { it.copy(launchStats = it.launchStats + (app.id to next),
             intelligenceEvents = events) }

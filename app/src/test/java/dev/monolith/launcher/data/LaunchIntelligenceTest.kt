@@ -33,6 +33,24 @@ class LaunchIntelligenceTest {
             setOf("hidden"), zone).isEmpty())
     }
 
+    @Test fun hiddenDispatchBreaksAdjacencyWithoutAddingHistoryOrChangingTimeCounts() {
+        val history = listOf(event("a", 1450, 0), event("b", 1449, 0),
+            event("a", 2900, 0), event("b", 2899, 0), event("a", 1, 0))
+        assertEquals(mapOf("b" to 8), launchIntelligenceScores(history, now, zone = zone))
+        val broken = breakLaunchSession(history, now)
+        assertEquals(history.size, broken.size)
+        assertEquals(retainLaunchEvents(history, now).map { it.appId }, broken.map { it.appId })
+        assertTrue(broken.last().endsSession)
+        assertEquals(broken, breakLaunchSession(broken, now))
+        assertTrue(launchIntelligenceScores(broken, now, zone = zone).isEmpty())
+        val split = listOf(event("a", 1450, 0).copy(endsSession = true), event("b", 1449, 0),
+            event("a", 2900, 0).copy(endsSession = true), event("b", 2899, 0), event("a", 1, 0))
+        assertTrue(launchIntelligenceScores(split, now, zone = zone).isEmpty())
+        val time = listOf(event("morning", 1440), event("morning", 1))
+        assertEquals(mapOf("morning" to 2), launchIntelligenceScores(
+            breakLaunchSession(time, now), now, zone = zone))
+    }
+
     @Test fun eventsAreBoundedAndExpiredOrFutureEventsAreRejected() {
         val history = (0..199).map { event("app$it", it.toLong()) } +
             listOf(LaunchEvent("expired", now - INTELLIGENCE_WINDOW_MS - 1, 1),

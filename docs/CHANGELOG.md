@@ -326,3 +326,7 @@ Stabilization candidate: dismiss obsolete app-action sheets on hidden/removal ch
 
 ## 0.1.0-alpha
 - First native Compose HOME launcher.
+
+## Unreleased — Reliability (audit #96, batch A)
+
+Refresh open shortcut sheets on resumed lifecycle and package revision; mark privacy-preserving session boundaries without recording hidden action identities; keep Cyrillic й distinct from и while retaining ё/е and Latin accent tolerance; read all valid stored hidden IDs, including legacy lists beyond 2048. Candidate CI and physical checks pending.
