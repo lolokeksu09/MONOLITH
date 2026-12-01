@@ -17,7 +17,8 @@ internal class LaunchIntelligenceStore(context: Context) {
                 val row = array.optJSONObject(i) ?: return@mapNotNull null
                 LaunchEvent(row.optString("id"), row.optLong("at", 0), row.optInt("slot", -1),
                     row.optString("shortcut", "").takeIf { it.isNotBlank() && it.length <= 1024 },
-                    row.optBoolean("endsSession", false))
+                    row.optBoolean("endsSession", false),
+                    row.optBoolean("fromSearch", false))
             }
         }.getOrDefault(emptyList())
         val retained = retainLaunchEvents(parsed, now)
@@ -36,6 +37,7 @@ internal class LaunchIntelligenceStore(context: Context) {
                         row.put("shortcut", it)
                     }
                     if (event.endsSession) row.put("endsSession", true)
+                    if (event.fromSearch && event.shortcutId == null) row.put("fromSearch", true)
                     array.put(row)
                 }
                 putString("events", array.toString())

@@ -91,7 +91,8 @@ internal fun DrawerScreen(
     onPreferencesChange: (LauncherPreferences) -> Unit,
     launchAndReturnHome: (LaunchableApp) -> Unit,
     onAppActions: (LaunchableApp) -> Unit,
-    launchStats: Map<String, LaunchStats> = drawerRequest.stats
+    launchStats: Map<String, LaunchStats> = drawerRequest.stats,
+    onSearchLaunch: (LaunchableApp) -> Unit = launchAndReturnHome
 ) {
     val latestOnBack by rememberUpdatedState(onBack)
     val gridState = rememberLazyGridState()
@@ -166,10 +167,19 @@ internal fun DrawerScreen(
         Spacer(Modifier.height(8.dp))
         val bottomSearch = preferences.drawerSearchPosition ==
             DrawerSearchPosition.BOTTOM
+        // A gesture or IME action can finish after a new input/catalog has arrived.
+        // Validate against the latest published grid before attributing a search launch.
+        val launchCurrentTile by rememberUpdatedState<(LaunchableApp) -> Unit>({ app ->
+            if (!drawerQueryIsSettling(query, debouncedQuery, preferences.showDrawerSearch) &&
+                visibleApps?.any { it.id == app.id } == true) {
+                if (preferences.showDrawerSearch && query.isNotBlank()) onSearchLaunch(app)
+                else launchAndReturnHome(app)
+            }
+        })
         val launchUniqueSearchMatch: () -> Unit = {
             singleDrawerImeMatch(
                 query, debouncedQuery, preferences.showDrawerSearch, visibleApps
-            )?.let(launchAndReturnHome)
+            )?.let(launchCurrentTile)
         }
         if (preferences.showDrawerSearch && !bottomSearch) {
             DrawerSearchField(
@@ -257,7 +267,7 @@ internal fun DrawerScreen(
                         app = app,
                         iconStyle = preferences.appIconStyle,
                         compactLabels = preferences.drawerColumns >= 5,
-                        onLaunch = { launchAndReturnHome(app) },
+                        onLaunch = { launchCurrentTile(app) },
                         onActions = { onAppActions(app) }
                     )
                 }
