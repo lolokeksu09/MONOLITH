@@ -36,10 +36,10 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -66,6 +66,7 @@ import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.orbitHitTargetsEnabled
 import dev.monolith.launcher.data.orbitDragTarget
 import dev.monolith.launcher.data.orbitPositions
+import dev.monolith.launcher.data.OrbitPoint
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -99,7 +100,7 @@ internal fun MinimalScene(
     )
     val orbitToggleLabel = stringResource(R.string.reference_orbit_toggle)
     // Drag selection is transient: neither app order nor user settings change.
-    var draggedOrbitIndex by remember(orbitOpen, apps) { mutableStateOf<Int?>(null) }
+    val draggedOrbitIndex = remember(orbitOpen, apps) { mutableStateOf<Int?>(null) }
     // Only threshold crossings change composition; individual frames move
     // the existing nodes in layout and graphics layers.
     val centerReady by remember(orbitProgress) {
@@ -164,6 +165,9 @@ internal fun MinimalScene(
             enter = fadeIn(tween(launcherMotionMillis(180, motionDuration))),
             exit = fadeOut(tween(launcherMotionMillis(140, motionDuration)))
         ) {
+            val locale = Locale.getDefault()
+            val timeFormatter = remember(locale) { DateTimeFormatter.ofPattern("HH:mm", locale) }
+            val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEEE, d MMMM", locale) }
             Column {
                 Text(
                     "MONOLITH", color = Hint, fontSize = 11.sp,
@@ -171,7 +175,7 @@ internal fun MinimalScene(
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                now.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())),
+                now.format(timeFormatter),
                 color = Paper, fontSize = layout.clockFontSp.sp,
                 lineHeight = layout.clockLineSp.sp,
                 fontWeight = FontWeight.Light, letterSpacing = (-3.8).sp,
@@ -179,7 +183,7 @@ internal fun MinimalScene(
             )
             if (layout.showClockDate) {
                 Text(
-                    now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault())),
+                    now.format(dateFormatter),
                     color = Soft, fontSize = 13.sp, lineHeight = 19.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
@@ -271,11 +275,11 @@ internal fun MinimalScene(
                             // Cancel any drag as soon as the Orbit closes.
                             if (!orbitOpen) return@pointerInput
                             detectDragGesturesAfterLongPress(
-                                onDragStart = { draggedOrbitIndex = null },
+                                onDragStart = { draggedOrbitIndex.value = null },
                                 onDrag = { change, _ ->
                                     change.consume()
                                     val density = this.density
-                                    draggedOrbitIndex = orbitDragTarget(
+                                    draggedOrbitIndex.value = orbitDragTarget(
                                         count = apps.size,
                                         xDp = (change.position.x - size.width / 2f) / density,
                                         // The Collapse row is 176dp BELOW Orbit center.
@@ -287,13 +291,13 @@ internal fun MinimalScene(
                                     )
                                 },
                                 onDragEnd = {
-                                    val index = draggedOrbitIndex
-                                    draggedOrbitIndex = null
+                                    val index = draggedOrbitIndex.value
+                                    draggedOrbitIndex.value = null
                                     if (orbitHitTargetsEnabled(latestOrbitOpen, orbitProgress.value)) {
                                         index?.let { apps.getOrNull(it) }?.let(latestLaunch)
                                     }
                                 },
-                                onDragCancel = { draggedOrbitIndex = null }
+                                onDragCancel = { draggedOrbitIndex.value = null }
                             )
                         }
                         .height(48.dp).padding(horizontal = 14.dp),
@@ -312,18 +316,9 @@ internal fun MinimalScene(
                     )
                 }
             }
-            // The preview is text only; it never alters the locked icon artwork.
-            draggedOrbitIndex?.let { index ->
-                apps.getOrNull(index)?.let { target ->
-                    Text(
-                        target.label,
-                        modifier = Modifier.align(Alignment.Center)
-                            .offset(y = 224.dp).padding(horizontal = 30.dp),
-                        color = Paper, fontSize = 12.sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+            // Read high-frequency selection only in the preview's restart scope.
+            OrbitDragPreview(apps, draggedOrbitIndex,
+                Modifier.align(Alignment.Center).offset(y = 224.dp).padding(horizontal = 30.dp))
         }
 
         AnimatedVisibility(
@@ -351,7 +346,15 @@ internal fun MinimalScene(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OrbitDragPreview(
+    apps: List<LaunchableApp>, selection: State<Int?>, modifier: Modifier
+) {
+    val target = selection.value?.let(apps::getOrNull) ?: return
+    Text(target.label, modifier = modifier, color = Paper, fontSize = 12.sp,
+        maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
 @Composable
 private fun OrbitCluster(
     apps: List<LaunchableApp>,
@@ -363,10 +366,7 @@ private fun OrbitCluster(
     onActions: (LaunchableApp) -> Unit
 ) {
     val positions = remember(apps.size) { orbitPositions(apps.size) }
-    val icons = positions.mapIndexed { index, _ ->
-        rememberAppIcon(apps[index], iconStyle)
-    }
-    val visible by remember(progress, expanded) {
+     val visible by remember(progress, expanded) {
         derivedStateOf(structuralEqualityPolicy()) {
             expanded || progress.value.coerceIn(0f, 1f) > .001f
         }
@@ -376,9 +376,28 @@ private fun OrbitCluster(
             orbitHitTargetsEnabled(expanded, progress.value.coerceIn(0f, 1f))
         }
     }
-    if (visible) positions.forEachIndexed { index, point ->
-        val app = apps[index]
-        val bitmap = icons[index]
+    positions.forEachIndexed { index, point ->
+        key(apps[index].id) {
+            OrbitIconSlot(apps, index, point, iconStyle, visible, hitTargetsEnabled,
+                orbitScale, progress, onLaunch, onActions)
+        }
+    }
+}
+
+/** Separate restart scope for each bitmap completion. Keep the existing warm
+ * icon request even when collapsed; only visible slots emit touch/layout nodes.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun OrbitIconSlot(
+    apps: List<LaunchableApp>, index: Int, point: OrbitPoint,
+    iconStyle: AppIconStyle, visible: Boolean, hitTargetsEnabled: Boolean,
+    orbitScale: Float, progress: State<Float>,
+    onLaunch: (LaunchableApp) -> Unit, onActions: (LaunchableApp) -> Unit
+) {
+    val app = apps[index]
+    val bitmap = rememberAppIcon(apps[index], iconStyle)
+    if (visible) {
         Box(
             modifier = Modifier
                 .offset {

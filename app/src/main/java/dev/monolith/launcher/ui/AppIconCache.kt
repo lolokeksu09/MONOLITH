@@ -18,7 +18,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -77,6 +78,11 @@ object AppIconCache {
 
     internal fun revisionFor(packageName: String?): Pair<Int, Int> =
         revision to (packageName?.let { packageRevisions[it] } ?: 0)
+
+    internal fun peek(app: LaunchableApp, style: AppIconStyle, sizePx: Int): Bitmap? =
+        synchronized(cache) {
+            cache.get(IconCacheKey(app.id, style, sizePx.coerceIn(48, 256)).storageKey)
+        }
 
     fun load(
         context: Context,
@@ -257,10 +263,18 @@ fun rememberAppIcon(
     val generation by remember(app?.packageName) {
         derivedStateOf { AppIconCache.revisionFor(app?.packageName) }
     }
-    val icon by produceState<Bitmap?>(null, app?.id, style, sizePx, generation) {
-        value = if (app == null) null else withContext(Dispatchers.IO) {
-            AppIconCache.load(context, app, style, sizePx)
+    // A changed identity/style/density/generation must not display the bitmap
+    // retained by an earlier produceState request. Reuse an exact cache hit
+    // immediately; otherwise let only this keyed slot publish its IO result.
+    val icon = remember(app?.id, style, sizePx, generation) {
+        mutableStateOf(app?.let { AppIconCache.peek(it, style, sizePx) })
+    }
+    LaunchedEffect(app?.id, style, sizePx, generation) {
+        if (app != null && icon.value == null) {
+            icon.value = withContext(Dispatchers.IO) {
+                AppIconCache.load(context, app, style, sizePx)
+            }
         }
     }
-    return icon
+    return icon.value
 }

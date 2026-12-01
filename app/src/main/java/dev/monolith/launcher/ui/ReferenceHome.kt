@@ -45,6 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -88,7 +91,8 @@ fun ReferenceHome(
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var orbitOpen by rememberSaveable { mutableStateOf(false) }
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    var now by remember { mutableStateOf(LocalDateTime.now().withSecond(0).withNano(0)) }
+    val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val motionDuration = launcherMotionDuration(motion, ValueAnimator.areAnimatorsEnabled())
     val view = LocalView.current
@@ -100,12 +104,14 @@ fun ReferenceHome(
     }
     val latestChangeOrbit by rememberUpdatedState(changeOrbit)
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            val current = LocalDateTime.now()
-            now = current
-            val millisIntoMinute = current.second * 1000L + current.nano / 1_000_000L
-            delay((60_000L - millisIntoMinute).coerceIn(250L, 60_000L))
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                val current = LocalDateTime.now()
+                now = current.withSecond(0).withNano(0)
+                val millisIntoMinute = current.second * 1000L + current.nano / 1_000_000L
+                delay((60_000L - millisIntoMinute).coerceIn(250L, 60_000L))
+            }
         }
     }
     LaunchedEffect(homeRequestGeneration) {
