@@ -3,6 +3,7 @@ package dev.monolith.launcher
 import android.content.Context
 import android.os.Looper
 import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.LauncherCatalogSnapshot
 import dev.monolith.launcher.data.LauncherRepository
 import dev.monolith.launcher.data.LauncherStoredSettings
@@ -31,7 +32,7 @@ class LauncherViewModelTest {
     @Before
     fun resetTestPreferences() {
         val context = RuntimeEnvironment.getApplication()
-        listOf("monolith_settings", "monolith_hidden_apps", "monolith_orbit", "monolith_launch_stats")
+        listOf("monolith_settings", "monolith_hidden_apps", "monolith_orbit", "monolith_launch_stats", "monolith_intelligence")
             .forEach { context.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
     }
 
@@ -87,6 +88,36 @@ class LauncherViewModelTest {
         assertTrue(model.launchApp(app))
         assertEquals(1, repository.recordedLaunches)
         assertEquals(LaunchStats(1L, 100L), model.state.value.launchStats[app.id])
+    }
+
+    @Test
+    fun intelligenceCollectsOnlySuccessfulOptInLaunchesAndClearsIndependently() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        assertTrue(model.launchApp(app))
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        model.setPreferences(LauncherPreferences(launchIntelligence = true))
+        repository.allowLaunch = false
+        assertFalse(model.launchApp(app))
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        repository.allowLaunch = true
+        assertTrue(model.launchApp(app))
+        assertEquals(listOf(app.id), model.state.value.intelligenceEvents.map { it.appId })
+        assertEquals(model.state.value.intelligenceEvents, repository.learned)
+        model.hide(app)
+        assertTrue(model.launchApp(app))
+        assertEquals(1, model.state.value.intelligenceEvents.size)
+        model.setPreferences(LauncherPreferences())
+        assertTrue(repository.learned.isEmpty())
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        assertEquals(3L, model.state.value.launchStats.getValue(app.id).count)
+        model.unhide(app)
+        model.setPreferences(LauncherPreferences(launchIntelligence = true))
+        assertTrue(model.launchApp(app))
+        model.clearLaunchHistory()
+        assertTrue(repository.learned.isEmpty())
+        assertTrue(model.state.value.intelligenceEvents.isEmpty())
+        assertTrue(model.state.value.launchStats.isEmpty())
     }
 
     @Test
@@ -179,6 +210,9 @@ class LauncherViewModelTest {
         var pending = CompletableDeferred<LauncherCatalogSnapshot>()
         var allowLaunch = true
         var recordedLaunches = 0
+        var learned: List<LaunchEvent> = emptyList()
+        override fun readIntelligence() = learned
+        override fun writeIntelligence(events: List<LaunchEvent>) { learned = events.toList() }
         val scopedQueries = mutableListOf<Set<String>>()
 
         override fun readSettings() =

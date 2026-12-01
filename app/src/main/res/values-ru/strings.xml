@@ -108,4 +108,6 @@
     <string name="launcher_motion_fast">Быстро</string>
     <string name="launcher_motion_off">Выкл.</string>
     <string name="launcher_motion_hint">Для главного экрана и Orbit. Системное отключение анимаций имеет приоритет.</string>
+    <string name="launch_intelligence_toggle">MONOLITH Intelligence</string>
+    <string name="launch_intelligence_hint">Учитывает запуски через MONOLITH, время суток и последовательности приложений для рекомендаций и умного поиска. Данные только на устройстве. Отключение или очистка истории удаляет накопленные события.</string>
 </resources>

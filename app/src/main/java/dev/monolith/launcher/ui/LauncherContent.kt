@@ -4,6 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import dev.monolith.launcher.data.LaunchEvent
+import dev.monolith.launcher.data.launchIntelligenceScores
+import kotlinx.coroutines.delay
 import dev.monolith.launcher.data.DrawerProjectionRequest
 import dev.monolith.launcher.data.DrawerProjectionResult
 import dev.monolith.launcher.data.LaunchableApp
@@ -60,15 +66,32 @@ internal fun rememberLauncherContent(
     hiddenApps: Set<String>,
     orbitFavorites: List<String>,
     query: String,
-    debouncedQuery: String
+    debouncedQuery: String,
+    intelligenceEvents: List<LaunchEvent> = emptyList()
 ): LauncherContent {
     // Unicode collation and full-catalog sorting happen away from the UI thread.
     // The retained result from a previous effect is never displayed when the
     // request changes (especially after an app becomes hidden).
     val locale = Locale.getDefault()
+    val owner = LocalLifecycleOwner.current
+    val now by produceState(System.currentTimeMillis(), owner, preferences.launchIntelligence) {
+        if (preferences.launchIntelligence) {
+            owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    value = System.currentTimeMillis()
+                    delay(60_000L - Math.floorMod(value, 60_000L))
+                }
+            }
+        }
+    }
+    val intelligenceScores = remember(preferences.launchIntelligence, intelligenceEvents, hiddenApps, now) {
+        if (preferences.launchIntelligence)
+            launchIntelligenceScores(intelligenceEvents, now, hiddenApps)
+        else emptyMap()
+    }
     val drawerRequest = remember(
         apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,
-        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch
+        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch, intelligenceScores
     ) {
         DrawerProjectionRequest(
             apps = apps,
@@ -78,7 +101,8 @@ internal fun rememberLauncherContent(
             sort = preferences.appSort,
             stats = launchStats,
             locale = locale,
-            smartSearch = preferences.smartDrawerSearch
+            smartSearch = preferences.smartDrawerSearch,
+            intelligenceScores = intelligenceScores
         )
     }
     // A single index owner for this composition; no process-wide catalog or query history.
@@ -96,7 +120,7 @@ internal fun rememberLauncherContent(
         )) null else matchingDrawerApps(drawerRequest, drawerResult)
     val referenceApps = remember(
         apps, hiddenApps, launchStats, orbitFavorites, preferences.orbitDensity,
-        preferences.adaptiveOrbit
+        preferences.adaptiveOrbit, intelligenceScores
     ) {
         chooseReferenceApps(
             apps = apps,
@@ -104,7 +128,8 @@ internal fun rememberLauncherContent(
             stats = launchStats,
             limit = preferences.orbitDensity,
             favoriteIds = orbitFavorites,
-            adaptive = preferences.adaptiveOrbit
+            adaptive = preferences.adaptiveOrbit,
+            intelligenceScores = intelligenceScores
         )
     }
     // Editorial uses real launcher-local recent activity; Orbit retains its

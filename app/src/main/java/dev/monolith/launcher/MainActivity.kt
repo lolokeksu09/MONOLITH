@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
                 preferences = state.preferences,
                 homeRequestGeneration = homeRequestGeneration,
                 launchStats = state.launchStats,
+                intelligenceEvents = state.intelligenceEvents,
                 hiddenApps = state.hiddenApps,
                 orbitFavorites = state.orbitFavorites,
                 loading = state.loading,

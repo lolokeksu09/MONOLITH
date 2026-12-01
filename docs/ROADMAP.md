@@ -157,3 +157,7 @@ All CI checks plus physical-device behavior, update-signing continuity and a rec
 ## Interaction controls follow-up
 
 See [single-patch plan](PLAN_INTERACTION_CONTROLS.md). Owner deferred visual redesign and requested one final CI for the functional batch. Published beta.582 includes Phase 3A–3D; detailed device acceptance is still open.
+
+## MONOLITH Intelligence
+
+[Local learning implementation plan](PLAN_MONOLITH_INTELLIGENCE.md): one opt-in functional patch; preserve native icon fidelity, HOME layout, settings and signing. Prediction is bounded local statistical scoring; physical quality/latency acceptance remains open.

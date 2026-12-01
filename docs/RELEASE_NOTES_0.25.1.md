@@ -47,3 +47,7 @@ Opt-in Orbit haptics and drawer search focus, independent swipe toggles, normal/
 ## Next candidate — search preparation and memory budget
 
 Reuse prepared smart-search label fields for a catalog; retain literal matching and ranking semantics. Bound icon cache to 8/4/2 MiB according to memory state and lifecycle; suppress speculative warming when reduced. Device measurements pending; no speedup claimed.
+
+## Next candidate — MONOLITH Intelligence
+
+Opt-in local time-of-day and recent sequence recommendations, pinned-first Orbit and smart-search ranking within each matching tier. Maximum 128 learned events in a 30-day scoring window, prune on read/resume/record, clear on disable or clear launch history. No network, usage access or search-query logging. Prediction is a heuristic, not a trained neural model.
