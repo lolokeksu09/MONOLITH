@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.media.AudioManager
 import android.view.KeyEvent
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -48,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import dev.monolith.launcher.R
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LaunchableApp
+import dev.monolith.launcher.data.LauncherMotion
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 
@@ -78,13 +81,24 @@ fun ReferenceHome(
     onSettings: () -> Unit,
     onMakeDefaultHome: () -> Unit,
     editorialApps: List<LaunchableApp> = apps,
-    editorialIsRecent: Boolean = false
+    editorialIsRecent: Boolean = false,
+    homeSwipeGestures: Boolean = true,
+    orbitHaptics: Boolean = false,
+    motion: LauncherMotion = LauncherMotion.NORMAL
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var orbitOpen by rememberSaveable { mutableStateOf(false) }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     val context = LocalContext.current
-    val motionDuration = if (ValueAnimator.areAnimatorsEnabled()) 420 else 0
+    val motionDuration = launcherMotionDuration(motion, ValueAnimator.areAnimatorsEnabled())
+    val view = LocalView.current
+    val changeOrbit: (Boolean) -> Unit = { expanded ->
+        if (orbitOpen != expanded) {
+            orbitOpen = expanded
+            if (orbitHaptics) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+    val latestChangeOrbit by rememberUpdatedState(changeOrbit)
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -119,7 +133,8 @@ fun ReferenceHome(
     Box(
         Modifier.fillMaxSize().background(Ink)
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .pointerInput(page, orbitOpen) {
+            .pointerInput(page, orbitOpen, homeSwipeGestures) {
+                if (!homeSwipeGestures) return@pointerInput
                 val swipe = HomeSwipeTracker()
                 detectDragGestures(
                     onDragStart = { swipe.reset() },
@@ -138,7 +153,7 @@ fun ReferenceHome(
                                 orbitOpen = false
                             }
                             HomeSwipeAction.OPEN_DRAWER -> latestOpenDrawer()
-                            HomeSwipeAction.COLLAPSE_ORBIT -> orbitOpen = false
+                            HomeSwipeAction.COLLAPSE_ORBIT -> latestChangeOrbit(false)
                             HomeSwipeAction.NONE -> Unit
                         }
                     },
@@ -154,14 +169,14 @@ fun ReferenceHome(
                 (slideInHorizontally(
                     animationSpec = if (motionDuration == 0) tween(0) else spring(
                         dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = 180f
+                        stiffness = launcherMotionStiffness(motionDuration)
                     ),
                     initialOffsetX = { direction * it / 10 }
                 ) + fadeIn(tween(motionDuration * 3 / 4, easing = FastOutSlowInEasing))) togetherWith
                     (slideOutHorizontally(
                         animationSpec = if (motionDuration == 0) tween(0) else spring(
                             dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = 180f
+                            stiffness = launcherMotionStiffness(motionDuration)
                         ),
                         targetOffsetX = { -direction * it / 10 }
                     ) + fadeOut(tween(motionDuration * 3 / 4, easing = FastOutSlowInEasing)))
@@ -175,8 +190,8 @@ fun ReferenceHome(
                     iconStyle = iconStyle,
                     orbitOpen = orbitOpen,
                     motionDuration = motionDuration,
-                    onOpenOrbit = { orbitOpen = true },
-                    onCloseOrbit = { orbitOpen = false },
+                    onOpenOrbit = { changeOrbit(true) },
+                    onCloseOrbit = { changeOrbit(false) },
                     onLaunch = openApp,
                     onActions = { app ->
                         orbitOpen = false

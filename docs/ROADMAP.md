@@ -153,3 +153,7 @@ This work is tracked by [PLAN_0.20.md](PLAN_0.20.md). **Signed v0.20.0-beta.428 
 ## Stable release gate
 
 All CI checks plus physical-device behavior, update-signing continuity and a recovery path to stock HOME must pass before 1.0 stable.
+
+## Interaction controls follow-up
+
+See [single-patch plan](PLAN_INTERACTION_CONTROLS.md). Owner deferred visual redesign and requested one final CI for the functional batch. Published beta.582 includes Phase 3A–3D; detailed device acceptance is still open.

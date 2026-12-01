@@ -104,7 +104,10 @@ fun MonolithScreen(
                     onAppActions = navigation::showAppActions,
                     onAllApps = navigation::openDrawer,
                     onSettings = { navigation.openSettings(Screen.HOME) },
-                    onMakeDefaultHome = onMakeDefaultHome
+                    onMakeDefaultHome = onMakeDefaultHome,
+                    homeSwipeGestures = preferences.homeSwipeGestures,
+                    orbitHaptics = preferences.orbitHaptics,
+                    motion = preferences.motion
                     )
                 }
                 Screen.ALL_APPS -> DrawerScreen(

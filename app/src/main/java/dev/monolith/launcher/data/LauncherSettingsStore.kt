@@ -11,6 +11,11 @@ enum class DrawerSearchPosition { TOP, BOTTOM }
 fun parseDrawerSearchPosition(value: String?): DrawerSearchPosition =
     DrawerSearchPosition.entries.firstOrNull { it.name == value } ?: DrawerSearchPosition.TOP
 
+enum class LauncherMotion { NORMAL, FAST, OFF }
+
+fun parseLauncherMotion(value: String?): LauncherMotion =
+    LauncherMotion.entries.firstOrNull { it.name == value } ?: LauncherMotion.NORMAL
+
 data class LauncherPreferences(
     val drawerColumns: Int = 4,
     val showDrawerSearch: Boolean = true,
@@ -19,7 +24,12 @@ data class LauncherPreferences(
     val appIconStyle: AppIconStyle = AppIconStyle.ORIGINAL,
     val orbitDensity: Int = ORBIT_CAPACITY,
     val smartDrawerSearch: Boolean = false,
-    val adaptiveOrbit: Boolean = false
+    val adaptiveOrbit: Boolean = false,
+    val homeSwipeGestures: Boolean = true,
+    val drawerSwipeDismiss: Boolean = true,
+    val orbitHaptics: Boolean = false,
+    val drawerAutoFocus: Boolean = false,
+    val motion: LauncherMotion = LauncherMotion.NORMAL
 )
 
 fun normalizeColumns(value: Int): Int = value.coerceIn(3, 6)
@@ -50,7 +60,12 @@ class LauncherSettingsStore(context: Context) {
             prefs.getInt("orbit_density", ORBIT_CAPACITY)
         ),
         smartDrawerSearch = prefs.getBoolean("smart_drawer_search", false),
-        adaptiveOrbit = prefs.getBoolean("adaptive_orbit", false)
+        adaptiveOrbit = prefs.getBoolean("adaptive_orbit", false),
+        homeSwipeGestures = prefs.getBoolean("home_swipe_gestures", true),
+        drawerSwipeDismiss = prefs.getBoolean("drawer_swipe_dismiss", true),
+        orbitHaptics = prefs.getBoolean("orbit_haptics", false),
+        drawerAutoFocus = prefs.getBoolean("drawer_auto_focus", false),
+        motion = parseLauncherMotion(prefs.getString("launcher_motion", null))
     )
 
     fun write(value: LauncherPreferences) {
@@ -63,6 +78,11 @@ class LauncherSettingsStore(context: Context) {
             putInt("orbit_density", normalizeOrbitDensity(value.orbitDensity))
             putBoolean("smart_drawer_search", value.smartDrawerSearch)
             putBoolean("adaptive_orbit", value.adaptiveOrbit)
+            putBoolean("home_swipe_gestures", value.homeSwipeGestures)
+            putBoolean("drawer_swipe_dismiss", value.drawerSwipeDismiss)
+            putBoolean("orbit_haptics", value.orbitHaptics)
+            putBoolean("drawer_auto_focus", value.drawerAutoFocus)
+            putString("launcher_motion", value.motion.name)
         }
     }
 }

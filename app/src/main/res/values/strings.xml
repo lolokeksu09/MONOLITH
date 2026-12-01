@@ -98,4 +98,14 @@
     <string name="adaptive_orbit_hint">Fill free slots using recent and frequent launches in MONOLITH. Pins stay in order.</string>
     <string name="smart_drawer_search_toggle">Smart app search</string>
     <string name="smart_drawer_search_hint">Match words, initials, transliteration and Russian/English keyboard layouts.</string>
+    <string name="settings_section_interaction">Interaction</string>
+    <string name="orbit_haptics_toggle">Orbit haptic feedback</string>
+    <string name="drawer_auto_focus_toggle">Focus search when opening app drawer</string>
+    <string name="home_swipe_gestures_toggle">HOME swipe gestures</string>
+    <string name="drawer_swipe_dismiss_toggle">Swipe drawer header down to close</string>
+    <string name="launcher_motion_title">Launcher animation speed</string>
+    <string name="launcher_motion_normal">Normal</string>
+    <string name="launcher_motion_fast">Fast</string>
+    <string name="launcher_motion_off">Off</string>
+    <string name="launcher_motion_hint">Applies to HOME and Orbit. System reduced motion always takes priority.</string>
 </resources>

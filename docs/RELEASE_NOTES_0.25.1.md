@@ -39,3 +39,7 @@ See [combined Lenovo QA checklist](QA_COMBINED_PREVIEW_2026-11-17.md) and [devic
 - Opt-in smart search with transliteration, initials and keyboard layout correction; alias-only matches require explicit tap.
 - Opt-in adaptive Orbit, retaining pins and hidden-app exclusions.
 - Later optimization and gesture PRs are not release claims until merged and included in a verified signed build. Detailed hardware checks remain open.
+
+## Next candidate — interaction controls
+
+Opt-in Orbit haptics and drawer search focus, independent swipe toggles, normal/fast/off HOME and Orbit motion. Not included in published beta.582; final CI and device acceptance required.
