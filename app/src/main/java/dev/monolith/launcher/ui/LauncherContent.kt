@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -68,7 +69,8 @@ internal fun rememberLauncherContent(
     orbitFavorites: List<String>,
     query: String,
     debouncedQuery: String,
-    intelligenceEvents: List<LaunchEvent> = emptyList()
+    intelligenceEvents: List<LaunchEvent> = emptyList(),
+    screen: Screen = Screen.ALL_APPS
 ): LauncherContent {
     // Unicode collation and full-catalog sorting happen away from the UI thread.
     // The retained result from a previous effect is never displayed when the
@@ -115,7 +117,13 @@ internal fun rememberLauncherContent(
     val searchIndex = remember(preferences.smartDrawerSearch, preferences.showDrawerSearch) {
         SmartAppIndexCache()
     }
-    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest, searchIndex) {
+    val preparation = drawerPreparation(screen)
+    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest, searchIndex, preparation) {
+        // A ready result stays reusable across navigation. On HOME, let the
+        // first frame proceed before speculative work; settings need no projection.
+        if (preparation == DrawerPreparation.NONE || value?.request === drawerRequest)
+            return@produceState
+        if (preparation == DrawerPreparation.AFTER_FRAME) withFrameNanos { }
         val matched = withContext(Dispatchers.Default) {
             projectDrawerApps(drawerRequest, searchIndex)
         }

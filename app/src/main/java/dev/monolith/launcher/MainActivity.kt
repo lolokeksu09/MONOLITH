@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var model: LauncherViewModel
     private var isDefaultHome by mutableStateOf(false)
     private var homeRequestGeneration by mutableIntStateOf(0)
+    // Cold start and STOPPED observer gaps always require a recovery scan.
+    private var catalogRecoveryRequired = true
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -99,13 +101,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        val previousHome = isDefaultHome
         isDefaultHome = checkDefaultHome()
         AppIconCache.refreshMemoryBudget(this)
-        model.refreshApps()
+        model.refreshForResume(catalogRecoveryRequired || previousHome != isDefaultHome)
+        catalogRecoveryRequired = false
     }
 
     override fun onStop() {
         super.onStop()
+        catalogRecoveryRequired = true
         AppIconCache.resizeBudget(ICON_CACHE_REDUCED_KIB)
     }
 
