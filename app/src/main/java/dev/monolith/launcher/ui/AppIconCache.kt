@@ -1,5 +1,6 @@
 package dev.monolith.launcher.ui
 
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
@@ -40,9 +41,27 @@ private data class IconCacheKey(
 
 /** Package icon loading and bitmap rendering stay off the Compose main thread. */
 object AppIconCache {
-    private val cache = object : LruCache<String, Bitmap>(8 * 1024) {
+    private val cache = object : LruCache<String, Bitmap>(ICON_CACHE_NORMAL_KIB) {
         override fun sizeOf(key: String, value: Bitmap): Int =
-            (value.byteCount / 1024).coerceAtLeast(1)
+            ((value.allocationByteCount.toLong() + 1023L) / 1024L).toInt().coerceAtLeast(1)
+    }
+
+    /** Limits only retained bitmaps, not images currently displayed by Compose. */
+    internal fun resizeBudget(kib: Int) {
+        synchronized(cache) {
+            val bounded = kib.coerceIn(ICON_CACHE_MIN_KIB, ICON_CACHE_NORMAL_KIB)
+            if (cache.maxSize() != bounded) cache.resize(bounded)
+        }
+    }
+
+    internal fun budgetKiB(): Int = synchronized(cache) { cache.maxSize() }
+    internal fun retainedKiB(): Int = synchronized(cache) { cache.size() }
+
+    internal fun refreshMemoryBudget(context: Context) {
+        val manager = context.getSystemService(ActivityManager::class.java) ?: return
+        val info = ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        resizeBudget(iconCacheForegroundBudget(manager.isLowRamDevice, info.lowMemory))
     }
 
     // Guarded by the same monitor as cache entries; render work stays outside it.
