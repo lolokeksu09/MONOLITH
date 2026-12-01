@@ -68,7 +68,8 @@ internal fun rememberLauncherContent(
     orbitFavorites: List<String>,
     query: String,
     debouncedQuery: String,
-    intelligenceEvents: List<LaunchEvent> = emptyList()
+    intelligenceEvents: List<LaunchEvent> = emptyList(),
+    drawerActive: Boolean = true
 ): LauncherContent {
     // Unicode collation and full-catalog sorting happen away from the UI thread.
     // The retained result from a previous effect is never displayed when the
@@ -115,7 +116,12 @@ internal fun rememberLauncherContent(
     val searchIndex = remember(preferences.smartDrawerSearch, preferences.showDrawerSearch) {
         SmartAppIndexCache()
     }
-    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest, searchIndex) {
+    val drawerResult by produceState<DrawerProjectionResult?>(null, drawerRequest, searchIndex, drawerActive) {
+        // Screen changes alone do not invalidate a completed projection.
+        if (matchingDrawerApps(drawerRequest, value) != null) return@produceState
+        // HOME can render first. Opening the drawer cancels the grace period
+        // and starts the current request immediately on the worker dispatcher.
+        if (!drawerActive) delay(250L)
         val matched = withContext(Dispatchers.Default) {
             projectDrawerApps(drawerRequest, searchIndex)
         }

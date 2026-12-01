@@ -55,7 +55,7 @@ fun MonolithScreen(
     val selectedApp = navigation.selectedApp
     val content = rememberLauncherContent(
         apps, preferences, launchStats, hiddenApps, orbitFavorites, query, debouncedQuery,
-        intelligenceEvents
+        intelligenceEvents, drawerActive = screen == Screen.ALL_APPS
     )
 
     val launchAndReturnHome: (LaunchableApp) -> Unit = { app ->

@@ -25,6 +25,7 @@ internal class LaunchIntelligenceStore(context: Context) {
     }
 
     fun write(events: List<LaunchEvent>) {
+        if (events.isEmpty() && !prefs.contains("events")) return
         prefs.edit {
             if (events.isEmpty()) remove("events") else {
                 val array = JSONArray()

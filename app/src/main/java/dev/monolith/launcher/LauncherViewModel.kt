@@ -148,6 +148,23 @@ internal class LauncherViewModel(
     }
 
     fun refreshApps() {
+        pruneIntelligenceHistory()
+        refreshCatalog(null)
+    }
+
+    /** A stopped/new Activity needs recovery even if its old scan was successful.
+     * A pause/resume while continuously STARTED can keep the active observer and scan.
+     */
+    fun refreshOnResume(requiresRecovery: Boolean) {
+        pruneIntelligenceHistory()
+        val current = _state.value
+        if (requiresRecovery || current.loadError ||
+            (current.loading && refreshJob?.isActive != true)) {
+            refreshCatalog(null)
+        }
+    }
+
+    private fun pruneIntelligenceHistory() {
         val current = _state.value
         if (current.preferences.launchIntelligence) {
             val retained = retainLaunchEvents(current.intelligenceEvents, System.currentTimeMillis())
@@ -156,7 +173,6 @@ internal class LauncherViewModel(
                 _state.update { it.copy(intelligenceEvents = retained) }
             }
         }
-        refreshCatalog(null)
     }
 
     fun refreshChangedPackages(packages: Set<String>?) {

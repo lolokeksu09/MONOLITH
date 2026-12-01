@@ -149,6 +149,50 @@ class LauncherViewModelTest {
     }
 
     @Test
+    fun continuousResumeKeepsCurrentScanButStoppedResumeRecoversCatalog() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        model.refreshOnResume(requiresRecovery = true)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, repository.fullQueries)
+        model.refreshOnResume(requiresRecovery = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, repository.fullQueries)
+        repository.pending.complete(LauncherCatalogSnapshot(listOf(app), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        model.refreshOnResume(requiresRecovery = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, repository.fullQueries)
+        assertEquals(listOf(app), model.state.value.apps)
+        repository.pending = CompletableDeferred()
+        model.refreshOnResume(requiresRecovery = true)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, repository.fullQueries)
+        repository.pending.complete(LauncherCatalogSnapshot(emptyList(), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(model.state.value.apps.isEmpty())
+        assertFalse(model.state.value.loading)
+    }
+
+    @Test
+    fun continuousResumeRetriesFailedCatalogInsteadOfTreatingItAsReady() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        model.refreshOnResume(requiresRecovery = true)
+        repository.pending.completeExceptionally(IllegalStateException("catalog unavailable"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(model.state.value.loadError)
+        repository.pending = CompletableDeferred()
+        model.refreshOnResume(requiresRecovery = false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(2, repository.fullQueries)
+        repository.pending.complete(LauncherCatalogSnapshot(listOf(app), emptyMap()))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(app), model.state.value.apps)
+        assertFalse(model.state.value.loadError)
+    }
+
+    @Test
     fun refreshFailureRetainsLastCatalogAndRetryRecovers() {
         val repository = FakeLauncherRepository()
         val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
@@ -238,6 +282,7 @@ class LauncherViewModelTest {
         var pending = CompletableDeferred<LauncherCatalogSnapshot>()
         var allowLaunch = true
         var recordedLaunches = 0
+        var fullQueries = 0
         var learned: List<LaunchEvent> = emptyList()
         override fun readIntelligence() = learned
         override fun writeIntelligence(events: List<LaunchEvent>) { learned = events.toList() }
@@ -246,7 +291,10 @@ class LauncherViewModelTest {
         override fun readSettings() =
             LauncherStoredSettings(LauncherPreferences(), emptySet(), emptyList())
 
-        override suspend fun loadCatalog(): LauncherCatalogSnapshot = pending.await()
+        override suspend fun loadCatalog(): LauncherCatalogSnapshot {
+            fullQueries++
+            return pending.await()
+        }
         override suspend fun loadChangedPackages(previous: List<LaunchableApp>, packages: Set<String>): LauncherCatalogSnapshot {
             scopedQueries += packages
             return pending.await()

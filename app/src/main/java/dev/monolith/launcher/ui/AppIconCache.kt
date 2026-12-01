@@ -57,12 +57,16 @@ object AppIconCache {
     internal fun budgetKiB(): Int = synchronized(cache) { cache.maxSize() }
     internal fun retainedKiB(): Int = synchronized(cache) { cache.size() }
 
-    internal fun refreshMemoryBudget(context: Context) {
-        val manager = context.getSystemService(ActivityManager::class.java) ?: return
+    /** Read the system status on the caller's IO dispatcher. The Activity
+     * applies the result only while its foreground job is still active.
+     */
+    internal fun readForegroundBudget(context: Context): Int? = runCatching {
+        val manager = context.getSystemService(ActivityManager::class.java)
+            ?: return@runCatching null
         val info = ActivityManager.MemoryInfo()
         manager.getMemoryInfo(info)
-        resizeBudget(iconCacheForegroundBudget(manager.isLowRamDevice, info.lowMemory))
-    }
+        iconCacheForegroundBudget(manager.isLowRamDevice, info.lowMemory)
+    }.getOrNull()
 
     // Guarded by the same monitor as cache entries; render work stays outside it.
     private var cacheGeneration = 0L
