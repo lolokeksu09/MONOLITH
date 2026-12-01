@@ -63,3 +63,7 @@ Opt-in Intelligence also learns successful app-published shortcut IDs in the exi
 ## Next candidate — startup work scheduling
 
 Reuse a completed catalog or in-flight scan on pause-only resume; retain full recovery after actual Activity stop, cold start, HOME-role change and explicit retry. Defer speculative drawer projection to the first HOME frame, compute immediately when opened and skip in settings. Resolve shortcut host service lazily. Actual cold/warm timing is not yet measured.
+
+## Next candidate — frame work isolation
+
+Independent keyed Orbit icon slots and drag-preview restart scope; cache hits reused directly and obsolete bitmap requests cannot carry old artwork into a new identity/style/generation. Existing geometry, motion and native icon sizes unchanged. Clock runs only while RESUMED, formatter reuse. Source-based optimization; physical frame timing and recomposition counts remain unmeasured.

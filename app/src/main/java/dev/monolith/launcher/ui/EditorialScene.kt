@@ -54,7 +54,12 @@ internal fun EditorialScene(
     isRecentlyOpened: Boolean
 ) {
     val locale = Locale.getDefault()
-    val dayShort = now.format(DateTimeFormatter.ofPattern("EEE", locale)).uppercase(locale)
+    val dayFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("dd MMMM yyyy", locale) }
+    val timeFormatter = remember(locale) { DateTimeFormatter.ofPattern("HH:mm", locale) }
+    val date = now.toLocalDate()
+    val dayShort = remember(date, locale) { date.format(dayFormatter).uppercase(locale) }
+    val dateText = remember(date, locale) { date.format(dateFormatter) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Ink)) {
         val fontScale = LocalDensity.current.fontScale
         val layout = remember(maxWidth, maxHeight, fontScale) {
@@ -86,7 +91,7 @@ internal fun EditorialScene(
                 .padding(start = 28.dp, top = layout.editorialDateTopDp.dp)
         ) {
             Text(
-                now.format(DateTimeFormatter.ofPattern("dd MMMM yyyy", locale)),
+                dateText,
                 color = Soft, fontSize = 11.sp, maxLines = 2
             )
             Spacer(Modifier.height(14.dp))
@@ -106,7 +111,7 @@ internal fun EditorialScene(
                 letterSpacing = (-4).sp,
                 maxLines = 1
             )
-            Text("—  " + now.format(DateTimeFormatter.ofPattern("HH:mm", locale)),
+            Text("—  " + now.format(timeFormatter),
                 fontSize = 11.sp, color = Soft, letterSpacing = 1.9.sp)
         }
 
