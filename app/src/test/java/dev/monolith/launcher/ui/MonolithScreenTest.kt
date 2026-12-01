@@ -79,14 +79,15 @@ class MonolithScreenTest {
         onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> },
         appsProvider: () -> List<LaunchableApp> = { apps },
         hiddenAppsProvider: () -> Set<String> = { hiddenApps },
-        intelligenceEvents: List<LaunchEvent> = emptyList()
+        intelligenceEvents: List<LaunchEvent> = emptyList(),
+        launchStatsProvider: () -> Map<String, LaunchStats> = { launchStats }
     ) {
         composeRule.setContent {
             MonolithScreen(
                 apps = appsProvider(),
                 preferences = currentPreferences.value,
                 homeRequestGeneration = homeRequest.value,
-                launchStats = launchStats,
+                launchStats = launchStatsProvider(),
                 hiddenApps = hiddenAppsProvider(),
                 orbitFavorites = currentFavorites.value,
                 loading = loading,
@@ -1047,6 +1048,29 @@ class MonolithScreenTest {
         composeRule.waitForIdle()
         assertEquals(listOf(appBeta), launched)
         composeRule.onNodeWithText("ALL APPS ↑").assertExists()
+    }
+
+    @Test
+    fun alphabeticalDrawerRetainsScrollAndUpdatesRecentNavigationOnStatsChange() {
+        currentPreferences.value = LauncherPreferences(drawerQuickNavigation = true)
+        val apps = (1..40).map {
+            LaunchableApp("sample/$it", "Alpha $it", "sample", "$it")
+        } + LaunchableApp("sample/z", "Zulu", "sample", "z")
+        val stats = mutableStateOf(mapOf(apps.last().id to LaunchStats(1L, 10L)))
+        launchMonolith(apps = apps, launchStatsProvider = { stats.value })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Navigate").performClick()
+        composeRule.onNodeWithText("Jump to Z").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Zulu").assertIsDisplayed()
+        composeRule.runOnIdle {
+            stats.value = stats.value + (apps.first().id to LaunchStats(1L, 20L))
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Zulu").assertIsDisplayed()
+        composeRule.onNodeWithText("Navigate").performClick()
+        composeRule.onNodeWithText("Reopen Alpha 1").assertExists()
+        composeRule.onNodeWithText("Reopen Zulu").assertDoesNotExist()
     }
 
     @Test

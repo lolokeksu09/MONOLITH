@@ -11,6 +11,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.launchIntelligenceScores
 import kotlinx.coroutines.delay
+import dev.monolith.launcher.data.AppSort
 import dev.monolith.launcher.data.DrawerProjectionRequest
 import dev.monolith.launcher.data.DrawerProjectionResult
 import dev.monolith.launcher.data.LaunchableApp
@@ -49,6 +50,15 @@ internal fun singleDrawerImeMatch(
             filterApps(listOf(candidate), query).isNotEmpty()
         }
     else null
+
+/** Only usage-based sorting consumes aggregate launch statistics.
+ * Recent navigation still receives the complete current statistics independently.
+ */
+internal fun drawerSortStats(sort: AppSort, stats: Map<String, LaunchStats>): Map<String, LaunchStats> =
+    when (sort) {
+        AppSort.FREQUENT, AppSort.LAST_OPENED -> stats
+        AppSort.A_Z, AppSort.Z_A, AppSort.INSTALLED_NEWEST, AppSort.INSTALLED_OLDEST -> emptyMap()
+    }
 
 internal data class LauncherContent(
     val drawerRequest: DrawerProjectionRequest,
@@ -97,9 +107,10 @@ internal fun rememberLauncherContent(
     }
     val searchScores = if (preferences.smartDrawerSearch && preferences.showDrawerSearch &&
         debouncedQuery.isNotBlank()) intelligenceScores else emptyMap()
+    val projectionStats = drawerSortStats(preferences.appSort, launchStats)
     val drawerRequest = remember(
         apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,
-        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch, searchScores
+        preferences.appSort, projectionStats, locale, preferences.smartDrawerSearch, searchScores
     ) {
         DrawerProjectionRequest(
             apps = apps,
@@ -107,7 +118,7 @@ internal fun rememberLauncherContent(
             settledQuery = debouncedQuery,
             searchEnabled = preferences.showDrawerSearch,
             sort = preferences.appSort,
-            stats = launchStats,
+            stats = projectionStats,
             locale = locale,
             smartSearch = preferences.smartDrawerSearch,
             intelligenceScores = searchScores

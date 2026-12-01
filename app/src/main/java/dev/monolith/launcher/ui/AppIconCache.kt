@@ -55,6 +55,16 @@ object AppIconCache {
         }
     }
 
+    /** Background/pressure signals may only reduce the current budget.
+     * A fresh foreground memory check is the only lifecycle path that grows it.
+     */
+    internal fun shrinkBudget(kib: Int) {
+        synchronized(cache) {
+            val bounded = kib.coerceIn(ICON_CACHE_MIN_KIB, ICON_CACHE_NORMAL_KIB)
+            if (bounded < cache.maxSize()) cache.resize(bounded)
+        }
+    }
+
     internal fun budgetKiB(): Int = synchronized(cache) { cache.maxSize() }
     internal fun retainedKiB(): Int = synchronized(cache) { cache.size() }
 
@@ -66,6 +76,7 @@ object AppIconCache {
     }
 
     // Guarded by the same monitor as cache entries; render work stays outside it.
+    internal const val MAX_PACKAGE_REVISIONS = 512
     private var cacheGeneration = 0L
     private val packageGenerations = mutableMapOf<String, Long>()
     private class RenderFlight(val generation: Long, val packageGeneration: Long,
@@ -153,24 +164,32 @@ object AppIconCache {
 
     /** Invoked on main thread when apps are installed, upgraded or removed. */
     fun invalidate(packageName: String?) {
-        synchronized(cache) {
-            if (packageName == null) {
+        val full = synchronized(cache) {
+            // A long-lived launcher can observe many distinct packages.
+            // Roll the global epoch at the cap rather than evict a per-package
+            // generation while an old render can still publish.
+            val reset = packageName == null ||
+                (packageName !in packageGenerations && packageGenerations.size >= MAX_PACKAGE_REVISIONS)
+            if (reset) {
                 cacheGeneration++
                 packageGenerations.clear()
                 inFlight.clear()
                 cache.evictAll()
             } else {
-                packageGenerations[packageName] = (packageGenerations[packageName] ?: 0L) + 1L
-                inFlight.entries.removeAll { it.value.packageName == packageName }
-                cache.snapshot().keys.filter { it.startsWith("$packageName/") }
+                val name = requireNotNull(packageName)
+                packageGenerations[name] = (packageGenerations[name] ?: 0L) + 1L
+                inFlight.entries.removeAll { it.value.packageName == name }
+                cache.snapshot().keys.filter { it.startsWith("$name/") }
                     .forEach(cache::remove)
             }
+            reset
         }
-        if (packageName == null) {
+        if (full) {
             revision++
             packageRevisions.clear()
         } else {
-            packageRevisions[packageName] = (packageRevisions[packageName] ?: 0) + 1
+            val name = requireNotNull(packageName)
+            packageRevisions[name] = (packageRevisions[name] ?: 0) + 1
         }
     }
 }

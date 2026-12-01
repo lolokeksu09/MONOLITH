@@ -19,7 +19,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.ui.AppIconCache
-import dev.monolith.launcher.ui.ICON_CACHE_MIN_KIB
 import dev.monolith.launcher.ui.ICON_CACHE_REDUCED_KIB
 import dev.monolith.launcher.ui.MonolithScreen
 
@@ -111,13 +110,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         catalogRecoveryRequired = true
-        AppIconCache.resizeBudget(ICON_CACHE_REDUCED_KIB)
-    }
-
-    @Suppress("DEPRECATION")
-    override fun onLowMemory() {
-        super.onLowMemory()
-        AppIconCache.resizeBudget(ICON_CACHE_MIN_KIB)
+        AppIconCache.shrinkBudget(ICON_CACHE_REDUCED_KIB)
     }
 
     private fun checkDefaultHome(): Boolean {

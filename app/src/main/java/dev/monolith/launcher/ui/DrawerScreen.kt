@@ -71,6 +71,7 @@ import dev.monolith.launcher.data.DrawerSearchPosition
 import dev.monolith.launcher.data.DrawerProjectionRequest
 import dev.monolith.launcher.data.AppSort
 import dev.monolith.launcher.data.LaunchableApp
+import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LauncherPreferences
 
 @Composable
@@ -89,7 +90,8 @@ internal fun DrawerScreen(
     onQueryChange: (String) -> Unit,
     onPreferencesChange: (LauncherPreferences) -> Unit,
     launchAndReturnHome: (LaunchableApp) -> Unit,
-    onAppActions: (LaunchableApp) -> Unit
+    onAppActions: (LaunchableApp) -> Unit,
+    launchStats: Map<String, LaunchStats> = drawerRequest.stats
 ) {
     val latestOnBack by rememberUpdatedState(onBack)
     val gridState = rememberLazyGridState()
@@ -195,6 +197,7 @@ internal fun DrawerScreen(
                 DrawerNavigationMenu(
                     apps = visibleApps,
                     request = drawerRequest,
+                    launchStats = launchStats,
                     onJump = { jumpTarget = it },
                     onLaunch = launchAndReturnHome
                 )

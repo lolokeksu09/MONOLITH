@@ -330,3 +330,7 @@ Stabilization candidate: dismiss obsolete app-action sheets on hidden/removal ch
 ## Unreleased — Reliability (audit #96, batch A)
 
 Refresh open shortcut sheets on resumed lifecycle and package revision; mark privacy-preserving session boundaries without recording hidden action identities; keep Cyrillic й distinct from и while retaining ё/е and Latin accent tolerance; read all valid stored hidden IDs, including legacy lists beyond 2048. Candidate CI and physical checks pending.
+
+## Unreleased — Performance (audit #96, batch B)
+
+Separate drawer projection statistics from recent navigation; alphabetical and installation sorts retain the current result/scroll across launch-stat-only updates. Process-wide Android trim callbacks reduce retained icon budgets without raising a lower budget on Activity stop; foreground memory checks retain existing recovery policy. Cap per-package invalidation metadata at 512 unique packages per epoch, with a safe global invalidation on overflow. New regression tests; no measured CPU/RAM/frame improvement claimed.
