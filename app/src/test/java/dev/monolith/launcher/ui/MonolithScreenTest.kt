@@ -962,7 +962,7 @@ class MonolithScreenTest {
     }
 
     @Test
-    fun settingsFooterReturnsHomeWithoutExtraActionNavigation() { {
+    fun settingsFooterReturnsHomeWithoutExtraActionNavigation() {
         launchMonolith()
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithText("Back home").performScrollTo().performClick()
