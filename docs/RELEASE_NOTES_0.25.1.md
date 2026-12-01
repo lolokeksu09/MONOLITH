@@ -51,3 +51,7 @@ Reuse prepared smart-search label fields for a catalog; retain literal matching 
 ## Next candidate — MONOLITH Intelligence
 
 Opt-in local time-of-day and recent sequence recommendations, pinned-first Orbit and smart-search ranking within each matching tier. Maximum 128 learned events in a 30-day scoring window, prune on read/resume/record, clear on disable or clear launch history. No network, usage access or search-query logging. Prediction is a heuristic, not a trained neural model.
+
+## Next candidate — quick navigation and prediction-aware icon warming
+
+Optional drawer navigation for current alphabetical groups and latest visible launcher-local app. Reuse Intelligence scores for up to three of six warmup entries; no app process prelaunch. Recompute new-event scores against the current clock and avoid resetting an unfiltered drawer on a score-only change. Final CI and physical acceptance pending.

@@ -110,4 +110,9 @@
     <string name="launcher_motion_hint">Для главного экрана и Orbit. Системное отключение анимаций имеет приоритет.</string>
     <string name="launch_intelligence_toggle">MONOLITH Intelligence</string>
     <string name="launch_intelligence_hint">Учитывает запуски через MONOLITH, время суток и последовательности приложений для рекомендаций и умного поиска. Данные только на устройстве. Отключение или очистка истории удаляет накопленные события.</string>
+    <string name="drawer_quick_navigation_toggle">Быстрая навигация в меню</string>
+    <string name="drawer_quick_navigation_hint">Переход по буквам при алфавитной сортировке или повторный запуск последнего приложения.</string>
+    <string name="drawer_navigate">Перейти</string>
+    <string name="drawer_reopen_last">Открыть снова: %1$s</string>
+    <string name="drawer_jump_letter">Перейти к %1$s</string>
 </resources>

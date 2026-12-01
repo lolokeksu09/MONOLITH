@@ -928,7 +928,41 @@ class MonolithScreenTest {
     }
 
     @Test
-    fun settingsFooterReturnsHomeWithoutExtraActionNavigation() {
+    fun optionalDrawerNavigationReopensLastVisibleApp() {
+        currentPreferences.value = LauncherPreferences(drawerQuickNavigation = true)
+        val launched = mutableListOf<LaunchableApp>()
+        launchMonolith(apps = listOf(appAlpha, appBeta, appGamma),
+            hiddenApps = setOf(appGamma.id),
+            launchStats = mapOf(appAlpha.id to LaunchStats(8L, 10L),
+                appBeta.id to LaunchStats(1L, 20L), appGamma.id to LaunchStats(99L, 30L)),
+            onLaunch = { launched += it })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Navigate").performClick()
+        composeRule.onNodeWithText("Reopen Beta").performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(appBeta), launched)
+        composeRule.onNodeWithText("ALL APPS ↑").assertExists()
+    }
+
+    @Test
+    fun drawerNavigationJumpUsesCurrentGridAndIsHiddenWhileSearching() {
+        currentPreferences.value = LauncherPreferences(drawerQuickNavigation = true)
+        val apps = (1..40).map {
+            LaunchableApp("sample/$it", "Alpha $it", "sample", "$it")
+        } + LaunchableApp("sample/z", "Zulu", "sample", "z")
+        launchMonolith(apps = apps)
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Navigate").performClick()
+        composeRule.onNodeWithText("Jump to Z").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Zulu").assertIsDisplayed()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Zulu")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Navigate").assertDoesNotExist()
+    }
+
+    @Test
+    fun settingsFooterReturnsHomeWithoutExtraActionNavigation() { {
         launchMonolith()
         composeRule.onNodeWithContentDescription("Settings").performClick()
         composeRule.onNodeWithText("Back home").performScrollTo().performClick()

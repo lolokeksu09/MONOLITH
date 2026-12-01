@@ -71,8 +71,10 @@ class DrawerSearchPositionStoreTest {
         assertFalse(before.orbitHaptics)
         assertFalse(before.drawerAutoFocus)
         assertEquals(LauncherMotion.NORMAL, before.motion)
+        assertFalse(before.drawerQuickNavigation)
         val changed = before.copy(homeSwipeGestures = false, drawerSwipeDismiss = false,
-            orbitHaptics = true, drawerAutoFocus = true, motion = LauncherMotion.FAST)
+            orbitHaptics = true, drawerAutoFocus = true, motion = LauncherMotion.FAST,
+            drawerQuickNavigation = true)
         store.write(changed)
         assertEquals(changed, LauncherSettingsStore(context).read())
         raw.edit().putString("launcher_motion", "unknown").commit()
