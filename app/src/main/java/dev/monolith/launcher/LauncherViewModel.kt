@@ -1,6 +1,7 @@
 package dev.monolith.launcher
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.monolith.launcher.data.LaunchStats
@@ -73,6 +74,7 @@ internal class LauncherViewModel(
     }
 
     private var refreshJob: Job? = null
+    private var lastFullScanElapsed: Long? = null
     // State mutations and revision increments are confined to the main thread.
     private var statsRevision = 0L
 
@@ -148,6 +150,25 @@ internal class LauncherViewModel(
     }
 
     fun refreshApps() {
+        pruneIntelligence()
+        refreshCatalog(null)
+    }
+
+    /** Recover every stopped/created activity, but do not restart a scan for
+     * an uninterrupted foreground pause/resume with an authoritative catalog.
+     * Explicit retry and package broadcasts retain their existing paths.
+     */
+    fun resumeCatalog(recoveryRequired: Boolean) {
+        pruneIntelligence()
+        val current = _state.value
+        if (shouldRefreshOnResume(recoveryRequired, current.loadError,
+                refreshJob?.isActive == true, lastFullScanElapsed,
+                SystemClock.elapsedRealtime())) {
+            refreshCatalog(null)
+        }
+    }
+
+    private fun pruneIntelligence() {
         val current = _state.value
         if (current.preferences.launchIntelligence) {
             val retained = retainLaunchEvents(current.intelligenceEvents, System.currentTimeMillis())
@@ -156,7 +177,6 @@ internal class LauncherViewModel(
                 _state.update { it.copy(intelligenceEvents = retained) }
             }
         }
-        refreshCatalog(null)
     }
 
     fun refreshChangedPackages(packages: Set<String>?) {
@@ -185,6 +205,7 @@ internal class LauncherViewModel(
             }
             result.fold(
                 onSuccess = { (refreshedApps, refreshedStats) ->
+                    if (packages == null) lastFullScanElapsed = SystemClock.elapsedRealtime()
                     _state.update { current ->
                         current.copy(
                             apps = refreshedApps,

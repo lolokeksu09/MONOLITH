@@ -59,3 +59,7 @@ Optional drawer navigation for current alphabetical groups and latest visible la
 ## Next candidate — Smart Shortcuts
 
 Opt-in Intelligence also learns successful app-published shortcut IDs in the existing bounded local event log. Re-rank currently available shortcuts by repeated launches, current time bucket and recency; keep up to four visible actions. Missing/disabled shortcuts are never synthesized. Existing history clear/disable removes learned IDs. No additional permission, network, automatic action or UI redesign. Final CI and physical shortcut acceptance pending.
+
+## Next candidate — startup optimization
+
+Defer nonessential drawer projection briefly on HOME; immediately prepare it when All Apps is opened and reuse an exact current result. Coalesce uninterrupted foreground resume scans within a 30-second successful-full-scan window. Initial creation, stopped recovery, HOME-role change, failures and explicit retry retain full catalog refresh. Resolve shortcut host service lazily. Physical cold/warm timing is pending; no measured acceleration claim.
