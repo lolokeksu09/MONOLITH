@@ -16,7 +16,8 @@ data class DrawerProjectionRequest(
     val sort: AppSort,
     val stats: Map<String, LaunchStats>,
     val locale: Locale,
-    val smartSearch: Boolean = false
+    val smartSearch: Boolean = false,
+    val intelligenceScores: Map<String, Int> = emptyMap()
 )
 
 /**
@@ -45,7 +46,9 @@ internal fun projectDrawerApps(
     val index = indexCache?.forCatalog(request.apps) ?: SmartAppIndex(request.apps)
     val ranked = index.matches(query, request.hiddenIds)
     return ranked.groupBy { it.relevance }.toSortedMap().values.flatMap { group ->
+        // Personalize only inside an existing relevance tier; literal ranking stays authoritative.
         sortApps(group.map { it.app }, request.sort, request.stats, request.locale)
+            .sortedByDescending { request.intelligenceScores[it.id] ?: 0 }
     }
 }
 

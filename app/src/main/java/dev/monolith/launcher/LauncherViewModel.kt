@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LaunchEvent
+import dev.monolith.launcher.data.retainLaunchEvents
+import dev.monolith.launcher.data.appendLaunchEvent
 import dev.monolith.launcher.data.AndroidLauncherRepository
 import dev.monolith.launcher.data.LauncherRepository
 import dev.monolith.launcher.data.LaunchableApp
@@ -40,7 +43,8 @@ internal data class LauncherUiState(
     val hiddenApps: Set<String> = emptySet(),
     val orbitFavorites: List<String> = emptyList(),
     val loading: Boolean = true,
-    val loadError: Boolean = false
+    val loadError: Boolean = false,
+    val intelligenceEvents: List<LaunchEvent> = emptyList()
 )
 
 /** Owns launcher data and refresh jobs; HOME role, intents and UI effects stay in Activity. */
@@ -55,11 +59,18 @@ internal class LauncherViewModel(
             LauncherUiState(
                 preferences = stored.preferences,
                 hiddenApps = stored.hiddenApps,
-                orbitFavorites = stored.orbitFavorites
+                orbitFavorites = stored.orbitFavorites,
+                intelligenceEvents = if (stored.preferences.launchIntelligence)
+                    repository.readIntelligence() else emptyList()
             )
         }
     )
     val state: StateFlow<LauncherUiState> = _state.asStateFlow()
+
+    init {
+        // Recover an interrupted disable and never restore old opt-in history.
+        if (!_state.value.preferences.launchIntelligence) repository.writeIntelligence(emptyList())
+    }
 
     private var refreshJob: Job? = null
     // State mutations and revision increments are confined to the main thread.
@@ -67,8 +78,7 @@ internal class LauncherViewModel(
 
     fun launchApp(app: LaunchableApp): Boolean {
         val next = repository.launchApp(app) ?: return false
-        statsRevision++
-        _state.update { it.copy(launchStats = it.launchStats + (app.id to next)) }
+        recordSuccessfulLaunch(app, next)
         return true
     }
 
@@ -76,9 +86,19 @@ internal class LauncherViewModel(
 
     fun launchShortcut(app: LaunchableApp, shortcutId: String): Boolean {
         val next = repository.launchShortcut(app, shortcutId) ?: return false
-        statsRevision++
-        _state.update { it.copy(launchStats = it.launchStats + (app.id to next)) }
+        recordSuccessfulLaunch(app, next)
         return true
+    }
+
+    private fun recordSuccessfulLaunch(app: LaunchableApp, next: LaunchStats) {
+        statsRevision++
+        val current = _state.value
+        val events = if (current.preferences.launchIntelligence && app.id !in current.hiddenApps) {
+            appendLaunchEvent(current.intelligenceEvents, app.id, System.currentTimeMillis())
+                .also(repository::writeIntelligence)
+        } else current.intelligenceEvents
+        _state.update { it.copy(launchStats = it.launchStats + (app.id to next),
+            intelligenceEvents = events) }
     }
 
     fun setOrbitFavorites(ids: List<String>) {
@@ -88,8 +108,14 @@ internal class LauncherViewModel(
     }
 
     fun setPreferences(next: LauncherPreferences) {
+        val current = _state.value
+        val events = if (!next.launchIntelligence || !current.preferences.launchIntelligence) {
+            if (current.preferences.launchIntelligence != next.launchIntelligence)
+                repository.writeIntelligence(emptyList())
+            emptyList()
+        } else current.intelligenceEvents
         repository.writePreferences(next)
-        _state.update { it.copy(preferences = next) }
+        _state.update { it.copy(preferences = next, intelligenceEvents = events) }
     }
 
     fun hide(app: LaunchableApp) {
@@ -112,11 +138,22 @@ internal class LauncherViewModel(
 
     fun clearLaunchHistory() {
         repository.clearLaunchHistory()
+        repository.writeIntelligence(emptyList())
         statsRevision++
-        _state.update { it.copy(launchStats = emptyMap()) }
+        _state.update { it.copy(launchStats = emptyMap(), intelligenceEvents = emptyList()) }
     }
 
-    fun refreshApps() = refreshCatalog(null)
+    fun refreshApps() {
+        val current = _state.value
+        if (current.preferences.launchIntelligence) {
+            val retained = retainLaunchEvents(current.intelligenceEvents, System.currentTimeMillis())
+            if (retained != current.intelligenceEvents) {
+                repository.writeIntelligence(retained)
+                _state.update { it.copy(intelligenceEvents = retained) }
+            }
+        }
+        refreshCatalog(null)
+    }
 
     fun refreshChangedPackages(packages: Set<String>?) {
         val current = _state.value

@@ -108,4 +108,6 @@
     <string name="launcher_motion_fast">Fast</string>
     <string name="launcher_motion_off">Off</string>
     <string name="launcher_motion_hint">Applies to HOME and Orbit. System reduced motion always takes priority.</string>
+    <string name="launch_intelligence_toggle">MONOLITH Intelligence</string>
+    <string name="launch_intelligence_hint">Learn from launches made here to suggest apps by time and recent sequences, and personalize smart search. Stored only on this device. Turning off or clearing launch history deletes learned events.</string>
 </resources>

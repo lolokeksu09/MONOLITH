@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.LauncherPreferences
 import kotlinx.coroutines.delay
 
@@ -41,7 +42,8 @@ fun MonolithScreen(
     onUnhideApp: (LaunchableApp) -> Unit,
     onClearLaunchHistory: () -> Unit,
     loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
-    onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> }
+    onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> },
+    intelligenceEvents: List<LaunchEvent> = emptyList()
 ) {
     val navigation = rememberSaveable(saver = LauncherNavigation.saver) { LauncherNavigation() }
     var debouncedQuery by rememberSaveable { mutableStateOf("") }
@@ -51,7 +53,8 @@ fun MonolithScreen(
     val orbitPinnedOnly = navigation.orbitPinnedOnly
     val selectedApp = navigation.selectedApp
     val content = rememberLauncherContent(
-        apps, preferences, launchStats, hiddenApps, orbitFavorites, query, debouncedQuery
+        apps, preferences, launchStats, hiddenApps, orbitFavorites, query, debouncedQuery,
+        intelligenceEvents
     )
 
     val launchAndReturnHome: (LaunchableApp) -> Unit = { app ->

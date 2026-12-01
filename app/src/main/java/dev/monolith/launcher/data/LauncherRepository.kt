@@ -29,6 +29,8 @@ internal interface LauncherRepository {
     fun writeHiddenApps(ids: Set<String>)
     fun writeOrbitFavorites(ids: List<String>)
     fun clearLaunchHistory()
+    fun readIntelligence(): List<LaunchEvent> = emptyList()
+    fun writeIntelligence(events: List<LaunchEvent>) = Unit
 }
 
 /** Existing local storage adapter. No preference names or serialization formats change. */
@@ -38,6 +40,7 @@ internal class AndroidLauncherRepository(context: Context) : LauncherRepository 
     private val shortcuts = AppShortcutCatalog(appContext)
     private val settings = LauncherSettingsStore(appContext)
     private val stats = LaunchStatsStore(appContext)
+    private val intelligence = LaunchIntelligenceStore(appContext)
     private val hidden = HiddenAppsStore(appContext)
     private val orbit = OrbitFavoritesStore(appContext)
 
@@ -78,4 +81,6 @@ internal class AndroidLauncherRepository(context: Context) : LauncherRepository 
     override fun writeHiddenApps(ids: Set<String>) = hidden.write(ids)
     override fun writeOrbitFavorites(ids: List<String>) = orbit.write(ids)
     override fun clearLaunchHistory() = stats.clear()
+    override fun readIntelligence() = intelligence.read()
+    override fun writeIntelligence(events: List<LaunchEvent>) = intelligence.write(events)
 }

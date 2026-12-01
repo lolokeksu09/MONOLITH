@@ -132,6 +132,12 @@ internal fun LauncherSettingsScreen(
         )
         Text(stringResource(R.string.adaptive_orbit_hint), color = Muted, fontSize = 12.sp)
         SettingsSwitchRow(
+            title = stringResource(R.string.launch_intelligence_toggle),
+            checked = preferences.launchIntelligence,
+            onCheckedChange = { onPreferencesChange(preferences.copy(launchIntelligence = it)) }
+        )
+        Text(stringResource(R.string.launch_intelligence_hint), color = Muted, fontSize = 12.sp)
+        SettingsSwitchRow(
             title = stringResource(R.string.orbit_haptics_toggle),
             checked = preferences.orbitHaptics,
             onCheckedChange = { onPreferencesChange(preferences.copy(orbitHaptics = it)) }
