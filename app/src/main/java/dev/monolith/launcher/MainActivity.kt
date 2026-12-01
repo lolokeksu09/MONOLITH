@@ -28,6 +28,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var model: LauncherViewModel
     private var isDefaultHome by mutableStateOf(false)
     private var homeRequestGeneration by mutableIntStateOf(0)
+    private var catalogRecoveryRequired = true
+    private var lastResumedHomeRole: Boolean? = null
     private val homeRoleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
@@ -101,10 +103,14 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         isDefaultHome = checkDefaultHome()
         AppIconCache.refreshMemoryBudget(this)
-        model.refreshApps()
+        val recovery = catalogRecoveryRequired || lastResumedHomeRole != isDefaultHome
+        catalogRecoveryRequired = false
+        lastResumedHomeRole = isDefaultHome
+        model.resumeCatalog(recoveryRequired = recovery)
     }
 
     override fun onStop() {
+        catalogRecoveryRequired = true
         super.onStop()
         AppIconCache.resizeBudget(ICON_CACHE_REDUCED_KIB)
     }
