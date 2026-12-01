@@ -54,7 +54,8 @@ internal data class LauncherContent(
     val visibleApps: List<LaunchableApp>?,
     val referenceApps: List<LaunchableApp>,
     val editorialApps: List<LaunchableApp>,
-    val editorialIsRecent: Boolean
+    val editorialIsRecent: Boolean,
+    val intelligenceScores: Map<String, Int>
 )
 
 /** Derive display content without owning navigation or persistent launcher data. */
@@ -86,12 +87,17 @@ internal fun rememberLauncherContent(
     }
     val intelligenceScores = remember(preferences.launchIntelligence, intelligenceEvents, hiddenApps, now) {
         if (preferences.launchIntelligence)
-            launchIntelligenceScores(intelligenceEvents, now, hiddenApps)
+            // New successful launch events may arrive between minute ticks.
+            // Read the current clock on event changes rather than filtering a new event
+            // against an older tick timestamp.
+            launchIntelligenceScores(intelligenceEvents, System.currentTimeMillis(), hiddenApps)
         else emptyMap()
     }
+    val searchScores = if (preferences.smartDrawerSearch && preferences.showDrawerSearch &&
+        debouncedQuery.isNotBlank()) intelligenceScores else emptyMap()
     val drawerRequest = remember(
         apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,
-        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch, intelligenceScores
+        preferences.appSort, launchStats, locale, preferences.smartDrawerSearch, searchScores
     ) {
         DrawerProjectionRequest(
             apps = apps,
@@ -102,7 +108,7 @@ internal fun rememberLauncherContent(
             stats = launchStats,
             locale = locale,
             smartSearch = preferences.smartDrawerSearch,
-            intelligenceScores = intelligenceScores
+            intelligenceScores = searchScores
         )
     }
     // A single index owner for this composition; no process-wide catalog or query history.
@@ -143,6 +149,7 @@ internal fun rememberLauncherContent(
         visibleApps = visibleApps,
         referenceApps = referenceApps,
         editorialApps = editorialApps,
-        editorialIsRecent = recentEditorialApps.isNotEmpty()
+        editorialIsRecent = recentEditorialApps.isNotEmpty(),
+        intelligenceScores = intelligenceScores
     )
 }

@@ -92,7 +92,10 @@ fun MonolithScreen(
         Surface(modifier = Modifier.fillMaxSize(), color = Background) {
             when (screen) {
                 Screen.HOME -> {
-                    WarmDrawerIcons(content.visibleApps.orEmpty(), preferences.appIconStyle)
+                    WarmDrawerIcons(
+                        content.visibleApps.orEmpty(), preferences.appIconStyle,
+                        content.intelligenceScores
+                    )
                     ReferenceHome(
                     apps = content.referenceApps,
                     editorialApps = content.editorialApps,

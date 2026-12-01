@@ -187,6 +187,12 @@ internal fun LauncherSettingsScreen(
                 }
             }
         }
+        SettingsSwitchRow(
+            title = stringResource(R.string.drawer_quick_navigation_toggle),
+            checked = preferences.drawerQuickNavigation,
+            onCheckedChange = { onPreferencesChange(preferences.copy(drawerQuickNavigation = it)) }
+        )
+        Text(stringResource(R.string.drawer_quick_navigation_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.drawer_columns), color = Muted, fontSize = 13.sp)
         Row(modifier = Modifier.selectableGroup(),

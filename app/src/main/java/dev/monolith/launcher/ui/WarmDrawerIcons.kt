@@ -15,15 +15,21 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/** Warm only the first six visible drawer items. HOME callers own cancellation;
+/** Warm at most six visible drawer items, prioritizing up to three learned predictions.
+ * HOME callers own cancellation;
  * the cache coalesces misses with on-demand renders. No background service.
  */
 @Composable
-internal fun WarmDrawerIcons(apps: List<LaunchableApp>, style: AppIconStyle) {
+internal fun WarmDrawerIcons(
+    apps: List<LaunchableApp>, style: AppIconStyle,
+    intelligenceScores: Map<String, Int> = emptyMap()
+) {
     val context = LocalContext.current.applicationContext
     val owner = LocalLifecycleOwner.current
     val sizePx = (48 * LocalDensity.current.density).roundToInt().coerceIn(48, 256)
-    val candidates = apps.take(6)
+    val candidates = androidx.compose.runtime.remember(apps, intelligenceScores) {
+        drawerWarmupCandidates(apps, intelligenceScores)
+    }
     LaunchedEffect(owner, candidates, style, sizePx) {
         if (candidates.isEmpty()) return@LaunchedEffect
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {

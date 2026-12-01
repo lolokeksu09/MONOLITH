@@ -30,7 +30,8 @@ data class LauncherPreferences(
     val orbitHaptics: Boolean = false,
     val drawerAutoFocus: Boolean = false,
     val motion: LauncherMotion = LauncherMotion.NORMAL,
-    val launchIntelligence: Boolean = false
+    val launchIntelligence: Boolean = false,
+    val drawerQuickNavigation: Boolean = false
 )
 
 fun normalizeColumns(value: Int): Int = value.coerceIn(3, 6)
@@ -67,7 +68,8 @@ class LauncherSettingsStore(context: Context) {
         orbitHaptics = prefs.getBoolean("orbit_haptics", false),
         drawerAutoFocus = prefs.getBoolean("drawer_auto_focus", false),
         motion = parseLauncherMotion(prefs.getString("launcher_motion", null)),
-        launchIntelligence = prefs.getBoolean("launch_intelligence", false)
+        launchIntelligence = prefs.getBoolean("launch_intelligence", false),
+        drawerQuickNavigation = prefs.getBoolean("drawer_quick_navigation", false)
     )
 
     fun write(value: LauncherPreferences) {
@@ -86,6 +88,7 @@ class LauncherSettingsStore(context: Context) {
             putBoolean("drawer_auto_focus", value.drawerAutoFocus)
             putString("launcher_motion", value.motion.name)
             putBoolean("launch_intelligence", value.launchIntelligence)
+            putBoolean("drawer_quick_navigation", value.drawerQuickNavigation)
         }
     }
 }

@@ -96,6 +96,19 @@ internal fun DrawerScreen(
     LaunchedEffect(drawerRequest, preferences.drawerColumns) {
         gridState.scrollToItem(0)
     }
+    // A letter target belongs to the currently published, unfiltered grid.
+    // Replace the target if the result, sort, search or columns change.
+    var jumpTarget by remember(drawerRequest, visibleApps, query, preferences.drawerColumns,
+        preferences.drawerQuickNavigation) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(drawerRequest, visibleApps, query, preferences.drawerColumns,
+        preferences.drawerQuickNavigation, jumpTarget) {
+        val target = jumpTarget ?: return@LaunchedEffect
+        if (preferences.drawerQuickNavigation && query.isBlank() &&
+            visibleApps != null && target in visibleApps.indices) {
+            gridState.scrollToItem(target)
+        }
+        jumpTarget = null
+    }
     Column(
         modifier = Modifier.fillMaxSize()
             .background(Background)
@@ -177,6 +190,15 @@ internal fun DrawerScreen(
                 color = Muted, fontSize = 12.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            if (preferences.drawerQuickNavigation && query.isBlank() &&
+                visibleApps != null && visibleApps.isNotEmpty()) {
+                DrawerNavigationMenu(
+                    apps = visibleApps,
+                    request = drawerRequest,
+                    onJump = { jumpTarget = it },
+                    onLaunch = launchAndReturnHome
+                )
+            }
             SortPicker(preferences.appSort) {
                 onPreferencesChange(preferences.copy(appSort = it))
             }
