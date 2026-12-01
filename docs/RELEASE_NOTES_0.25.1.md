@@ -55,3 +55,7 @@ Opt-in local time-of-day and recent sequence recommendations, pinned-first Orbit
 ## Next candidate — quick navigation and prediction-aware icon warming
 
 Optional drawer navigation for current alphabetical groups and latest visible launcher-local app. Reuse Intelligence scores for up to three of six warmup entries; no app process prelaunch. Recompute new-event scores against the current clock and avoid resetting an unfiltered drawer on a score-only change. Final CI and physical acceptance pending.
+
+## Next candidate — Smart Shortcuts
+
+Opt-in Intelligence also learns successful app-published shortcut IDs in the existing bounded local event log. Re-rank currently available shortcuts by repeated launches, current time bucket and recency; keep up to four visible actions. Missing/disabled shortcuts are never synthesized. Existing history clear/disable removes learned IDs. No additional permission, network, automatic action or UI redesign. Final CI and physical shortcut acceptance pending.

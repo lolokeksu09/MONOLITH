@@ -4,7 +4,10 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** Only successful launcher-owned launches; no query text, content or device-wide usage. */
-data class LaunchEvent(val appId: String, val atMillis: Long, val timeSlot: Int)
+data class LaunchEvent(
+    val appId: String, val atMillis: Long, val timeSlot: Int,
+    val shortcutId: String? = null
+)
 
 internal const val MAX_INTELLIGENCE_EVENTS = 128
 internal const val INTELLIGENCE_WINDOW_MS = 30L * 24 * 60 * 60 * 1000
@@ -20,8 +23,9 @@ internal fun retainLaunchEvents(events: List<LaunchEvent>, now: Long): List<Laun
     }.sortedBy { it.atMillis }.takeLast(MAX_INTELLIGENCE_EVENTS)
 
 internal fun appendLaunchEvent(events: List<LaunchEvent>, appId: String, now: Long,
-    zone: ZoneId = ZoneId.systemDefault()): List<LaunchEvent> =
-    retainLaunchEvents(events + LaunchEvent(appId, now, localTimeSlot(now, zone)), now)
+    zone: ZoneId = ZoneId.systemDefault(), shortcutId: String? = null): List<LaunchEvent> =
+    retainLaunchEvents(events + LaunchEvent(appId, now, localTimeSlot(now, zone),
+        shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 }), now)
 
 /** A positive recommendation needs repeated evidence, not just a single launch.
  * Four six-hour local-time buckets and adjacent launches in 20-minute sessions.

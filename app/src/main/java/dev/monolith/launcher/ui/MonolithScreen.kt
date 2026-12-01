@@ -17,6 +17,7 @@ import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
 import dev.monolith.launcher.data.LaunchEvent
+import dev.monolith.launcher.data.recommendAppShortcuts
 import dev.monolith.launcher.data.LauncherPreferences
 import kotlinx.coroutines.delay
 
@@ -157,9 +158,20 @@ fun MonolithScreen(
         }
 
         selectedApp?.let { app ->
-            var shortcuts by remember(app, isDefaultHome) { mutableStateOf(emptyList<AppTaskShortcut>()) }
-            LaunchedEffect(app, isDefaultHome) {
-                if (isDefaultHome) shortcuts = loadAppShortcuts(app)
+            val available = isDefaultHome && apps.any { it.id == app.id } && app.id !in hiddenApps
+            var shortcuts by remember(app, available, preferences.launchIntelligence) {
+                mutableStateOf(emptyList<AppTaskShortcut>())
+            }
+            LaunchedEffect(app, available, preferences.launchIntelligence) {
+                if (available) shortcuts = loadAppShortcuts(app)
+            }
+            // Rank only freshly queried app-published actions; never render a historical
+            // shortcut ID as an executable action. Scope history to the selected activity.
+            val recommended = remember(app, available, shortcuts, intelligenceEvents,
+                preferences.launchIntelligence) {
+                recommendAppShortcuts(app.id, if (available) shortcuts else emptyList(),
+                    if (preferences.launchIntelligence) intelligenceEvents else emptyList(),
+                    System.currentTimeMillis())
             }
             LauncherAppActionsSheet(
                 app = app,
@@ -169,7 +181,8 @@ fun MonolithScreen(
                 onAppInfo = onAppInfo,
                 onHideApp = onHideApp,
                 onDismiss = navigation::dismissAppActions,
-                shortcuts = shortcuts,
+                shortcuts = recommended.shortcuts,
+                recommendedShortcutIds = recommended.recommendedIds,
                 onLaunchShortcut = { shortcut ->
                     navigation.returnHome()
                     onLaunchShortcut(app, shortcut)

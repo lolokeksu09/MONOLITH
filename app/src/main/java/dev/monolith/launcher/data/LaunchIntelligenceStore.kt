@@ -15,7 +15,8 @@ internal class LaunchIntelligenceStore(context: Context) {
             val array = JSONArray(raw)
             (maxOf(0, array.length() - MAX_INTELLIGENCE_EVENTS) until array.length()).mapNotNull { i ->
                 val row = array.optJSONObject(i) ?: return@mapNotNull null
-                LaunchEvent(row.optString("id"), row.optLong("at", 0), row.optInt("slot", -1))
+                LaunchEvent(row.optString("id"), row.optLong("at", 0), row.optInt("slot", -1),
+                    row.optString("shortcut", "").takeIf { it.isNotBlank() && it.length <= 1024 })
             }
         }.getOrDefault(emptyList())
         val retained = retainLaunchEvents(parsed, now)
@@ -28,8 +29,12 @@ internal class LaunchIntelligenceStore(context: Context) {
             if (events.isEmpty()) remove("events") else {
                 val array = JSONArray()
                 events.takeLast(MAX_INTELLIGENCE_EVENTS).forEach { event ->
-                    array.put(JSONObject().put("id", event.appId)
-                        .put("at", event.atMillis).put("slot", event.timeSlot))
+                    val row = JSONObject().put("id", event.appId)
+                        .put("at", event.atMillis).put("slot", event.timeSlot)
+                    event.shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 }?.let {
+                        row.put("shortcut", it)
+                    }
+                    array.put(row)
                 }
                 putString("events", array.toString())
             }
