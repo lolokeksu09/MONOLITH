@@ -31,6 +31,7 @@ import dev.monolith.launcher.data.LauncherMotion
 import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
+import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.LauncherPreferences
 import dev.monolith.launcher.data.DrawerSearchPosition
 import org.junit.Assert.assertEquals
@@ -75,15 +76,18 @@ class MonolithScreenTest {
         onLaunch: (LaunchableApp) -> Unit = {},
         isDefaultHome: Boolean = true,
         loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
-        onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> }
+        onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> },
+        appsProvider: () -> List<LaunchableApp> = { apps },
+        hiddenAppsProvider: () -> Set<String> = { hiddenApps },
+        intelligenceEvents: List<LaunchEvent> = emptyList()
     ) {
         composeRule.setContent {
             MonolithScreen(
-                apps = apps,
+                apps = appsProvider(),
                 preferences = currentPreferences.value,
                 homeRequestGeneration = homeRequest.value,
                 launchStats = launchStats,
-                hiddenApps = hiddenApps,
+                hiddenApps = hiddenAppsProvider(),
                 orbitFavorites = currentFavorites.value,
                 loading = loading,
                 loadError = loadError,
@@ -98,7 +102,8 @@ class MonolithScreenTest {
                 onUnhideApp = {},
                 onClearLaunchHistory = onClearLaunchHistory,
                 loadAppShortcuts = loadAppShortcuts,
-                onLaunchShortcut = onLaunchShortcut
+                onLaunchShortcut = onLaunchShortcut,
+                intelligenceEvents = intelligenceEvents
             )
         }
     }
@@ -672,6 +677,56 @@ class MonolithScreenTest {
         assertEquals(listOf(appAlpha to task), launched)
         composeRule.onNodeWithText("ALL APPS ↑").assertExists()
         composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+    }
+
+    @Test
+    fun actionSheetClosesWhenSelectedAppDisappearsOrIsHidden() {
+        val installed = mutableStateOf(listOf(appAlpha, appBeta))
+        val hidden = mutableStateOf(emptySet<String>())
+        launchMonolith(appsProvider = { installed.value }, hiddenAppsProvider = { hidden.value },
+            loadAppShortcuts = { listOf(AppTaskShortcut("compose", "Compose message")) })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Pin to Orbit").assertExists()
+        composeRule.runOnIdle { installed.value = listOf(appBeta) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Pin to Orbit").assertDoesNotExist()
+        composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+        composeRule.onNodeWithText("Beta").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Pin to Orbit").assertExists()
+        composeRule.runOnIdle { hidden.value = setOf(appBeta.id) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Pin to Orbit").assertDoesNotExist()
+        composeRule.onNodeWithText("Compose message").assertDoesNotExist()
+        composeRule.onNodeWithText("Beta").assertDoesNotExist()
+    }
+
+    @Test
+    fun learnedShortcutIsOfferedOnlyWithIntelligenceEnabled() {
+        val actions = (1..5).map { AppTaskShortcut("s$it", "Action $it") }
+        val now = System.currentTimeMillis()
+        val events = listOf(LaunchEvent(appAlpha.id, now - 1000, 1, "s5"),
+            LaunchEvent(appAlpha.id, now - 2000, 1, "s5"))
+        val launched = mutableListOf<AppTaskShortcut>()
+        currentPreferences.value = LauncherPreferences(launchIntelligence = true)
+        launchMonolith(intelligenceEvents = events, loadAppShortcuts = { actions },
+            onLaunchShortcut = { _, action -> launched += action })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Recommended from local usage").assertExists()
+        composeRule.onNodeWithText("Action 5").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(actions.last()), launched)
+        composeRule.runOnIdle { currentPreferences.value = LauncherPreferences() }
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Action 5").assertDoesNotExist()
+        composeRule.onNodeWithText("Recommended from local usage").assertDoesNotExist()
+        composeRule.onNodeWithText("Action 1").assertExists()
     }
 
     @Test

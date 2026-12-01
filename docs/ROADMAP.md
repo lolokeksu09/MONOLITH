@@ -161,3 +161,7 @@ See [single-patch plan](PLAN_INTERACTION_CONTROLS.md). Owner deferred visual red
 ## MONOLITH Intelligence
 
 [Local learning implementation plan](PLAN_MONOLITH_INTELLIGENCE.md): one opt-in functional patch; preserve native icon fidelity, HOME layout, settings and signing. Prediction is bounded local statistical scoring; physical quality/latency acceptance remains open.
+
+## 2026-12-01 — functional batch completion and stabilization
+
+Seven functional batches #85, #86, #87, #88, #89, #91 and #93 are merged with successful PR CI. [Combined beta verification](QA_INTELLIGENCE_BETA.md) records remaining release/device gates. Premium redesign remains deferred by the owner. Do not equate merged source or a debug APK with a published signed release or measured hardware performance.
