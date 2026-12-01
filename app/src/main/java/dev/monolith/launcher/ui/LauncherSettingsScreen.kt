@@ -45,6 +45,7 @@ import dev.monolith.launcher.R
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.DrawerSearchPosition
 import dev.monolith.launcher.data.LauncherPreferences
+import dev.monolith.launcher.data.LauncherMotion
 
 @Composable
 internal fun LauncherSettingsScreen(
@@ -130,6 +131,11 @@ internal fun LauncherSettingsScreen(
             onCheckedChange = { onPreferencesChange(preferences.copy(adaptiveOrbit = it)) }
         )
         Text(stringResource(R.string.adaptive_orbit_hint), color = Muted, fontSize = 12.sp)
+        SettingsSwitchRow(
+            title = stringResource(R.string.orbit_haptics_toggle),
+            checked = preferences.orbitHaptics,
+            onCheckedChange = { onPreferencesChange(preferences.copy(orbitHaptics = it)) }
+        )
         Spacer(Modifier.height(18.dp))
         SettingsSectionHeading(stringResource(R.string.settings_section_catalog))
         SettingsSwitchRow(
@@ -146,6 +152,11 @@ internal fun LauncherSettingsScreen(
                 onCheckedChange = { onPreferencesChange(preferences.copy(smartDrawerSearch = it)) }
             )
             Text(stringResource(R.string.smart_drawer_search_hint), color = Muted, fontSize = 12.sp)
+            SettingsSwitchRow(
+                title = stringResource(R.string.drawer_auto_focus_toggle),
+                checked = preferences.drawerAutoFocus,
+                onCheckedChange = { onPreferencesChange(preferences.copy(drawerAutoFocus = it)) }
+            )
             Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.drawer_search_position),
                 color = Muted, fontSize = 12.sp)
@@ -198,6 +209,36 @@ internal fun LauncherSettingsScreen(
         }
         Text(stringResource(R.string.tracked_launches_only),
             fontSize = 12.sp, lineHeight = 17.sp, color = Muted)
+        Spacer(Modifier.height(18.dp))
+        SettingsSectionHeading(stringResource(R.string.settings_section_interaction))
+        SettingsSwitchRow(
+            title = stringResource(R.string.home_swipe_gestures_toggle),
+            checked = preferences.homeSwipeGestures,
+            onCheckedChange = { onPreferencesChange(preferences.copy(homeSwipeGestures = it)) }
+        )
+        SettingsSwitchRow(
+            title = stringResource(R.string.drawer_swipe_dismiss_toggle),
+            checked = preferences.drawerSwipeDismiss,
+            onCheckedChange = { onPreferencesChange(preferences.copy(drawerSwipeDismiss = it)) }
+        )
+        Text(stringResource(R.string.launcher_motion_title), color = Muted, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            LauncherMotion.entries.forEach { motion ->
+                ChoiceButton(
+                    modifier = Modifier.weight(1f),
+                    selected = preferences.motion == motion,
+                    label = stringResource(when (motion) {
+                        LauncherMotion.NORMAL -> R.string.launcher_motion_normal
+                        LauncherMotion.FAST -> R.string.launcher_motion_fast
+                        LauncherMotion.OFF -> R.string.launcher_motion_off
+                    }),
+                    onClick = { onPreferencesChange(preferences.copy(motion = motion)) }
+                )
+            }
+        }
+        Text(stringResource(R.string.launcher_motion_hint), color = Muted, fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         SettingsSectionHeading(stringResource(R.string.settings_section_system))
         SettingsAction(

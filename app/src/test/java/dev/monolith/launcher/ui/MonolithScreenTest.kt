@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import dev.monolith.launcher.data.AppIconStyle
+import dev.monolith.launcher.data.LauncherMotion
 import dev.monolith.launcher.data.AppTaskShortcut
 import dev.monolith.launcher.data.LaunchableApp
 import dev.monolith.launcher.data.LaunchStats
@@ -894,6 +896,35 @@ class MonolithScreenTest {
         composeRule.waitForIdle()
         assertTrue(currentPreferences.value.showDrawerSearch)
         composeRule.onNodeWithText("Search bar position").assertExists()
+    }
+
+    @Test
+    fun interactionSettingsUpdateIndependentChoicesAndRetainIconMode() {
+        currentPreferences.value = LauncherPreferences(appIconStyle = AppIconStyle.INK)
+        launchMonolith()
+        composeRule.onNodeWithContentDescription("Settings").performClick()
+        composeRule.onNodeWithText("Orbit haptic feedback").performScrollTo().performClick()
+        composeRule.onNodeWithText("Focus search when opening app drawer").performScrollTo().performClick()
+        composeRule.onNodeWithText("HOME swipe gestures").performScrollTo().performClick()
+        composeRule.onNodeWithText("Swipe drawer header down to close").performScrollTo().performClick()
+        composeRule.onNodeWithText("Fast").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertTrue(currentPreferences.value.orbitHaptics)
+        assertTrue(currentPreferences.value.drawerAutoFocus)
+        assertFalse(currentPreferences.value.homeSwipeGestures)
+        assertFalse(currentPreferences.value.drawerSwipeDismiss)
+        assertEquals(LauncherMotion.FAST, currentPreferences.value.motion)
+        assertEquals(AppIconStyle.INK, currentPreferences.value.appIconStyle)
+    }
+
+    @Test
+    fun drawerAutoFocusRequestsFocusForBottomSearchWithoutUserTap() {
+        currentPreferences.value = LauncherPreferences(drawerAutoFocus = true,
+            drawerSearchPosition = DrawerSearchPosition.BOTTOM)
+        launchMonolith()
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test

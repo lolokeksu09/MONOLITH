@@ -89,7 +89,7 @@ internal fun MinimalScene(
         targetValue = if (orbitOpen) 1f else 0f,
         animationSpec = if (motionDuration == 0) tween(0) else spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = 180f
+            stiffness = launcherMotionStiffness(motionDuration)
         ),
         label = "Orbit expansion"
     )
@@ -161,8 +161,8 @@ internal fun MinimalScene(
             visible = !orbitOpen,
             modifier = Modifier.align(Alignment.TopStart)
                 .padding(start = 29.dp, top = layout.clockTopDp.dp, end = 24.dp),
-            enter = fadeIn(tween(if (motionDuration == 0) 0 else 180)),
-            exit = fadeOut(tween(if (motionDuration == 0) 0 else 140))
+            enter = fadeIn(tween(launcherMotionMillis(180, motionDuration))),
+            exit = fadeOut(tween(launcherMotionMillis(140, motionDuration)))
         ) {
             Column {
                 Text(
@@ -250,11 +250,11 @@ internal fun MinimalScene(
                 visible = orbitOpen,
                 modifier = Modifier.align(Alignment.Center).offset(y = 176.dp),
                 enter = fadeIn(tween(
-                    if (motionDuration == 0) 0 else 220,
+                    launcherMotionMillis(220, motionDuration),
                     easing = FastOutSlowInEasing
                 )),
                 exit = fadeOut(tween(
-                    if (motionDuration == 0) 0 else 180,
+                    launcherMotionMillis(180, motionDuration),
                     easing = FastOutSlowInEasing
                 ))
             ) {
@@ -330,8 +330,8 @@ internal fun MinimalScene(
             visible = !orbitOpen && apps.isNotEmpty() && layout.showQuickApps,
             modifier = Modifier.align(Alignment.BottomCenter)
                 .padding(bottom = layout.quickAppsBottomDp.dp),
-            enter = fadeIn(tween(if (motionDuration == 0) 0 else 160)),
-            exit = fadeOut(tween(if (motionDuration == 0) 0 else 120))
+            enter = fadeIn(tween(launcherMotionMillis(160, motionDuration))),
+            exit = fadeOut(tween(launcherMotionMillis(120, motionDuration)))
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(

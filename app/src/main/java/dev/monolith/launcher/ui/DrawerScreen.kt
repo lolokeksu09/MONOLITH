@@ -48,6 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -102,7 +104,8 @@ internal fun DrawerScreen(
             .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().pointerInput(Unit) {
+            modifier = Modifier.fillMaxWidth().pointerInput(preferences.drawerSwipeDismiss) {
+                if (!preferences.drawerSwipeDismiss) return@pointerInput
                 var dy = 0f
                 detectVerticalDragGestures(
                     onDragStart = { dy = 0f },
@@ -157,7 +160,8 @@ internal fun DrawerScreen(
             DrawerSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
-                onSearch = launchUniqueSearchMatch
+                onSearch = launchUniqueSearchMatch,
+                autoFocus = preferences.drawerAutoFocus
             )
         }
         Spacer(Modifier.height(9.dp))
@@ -239,7 +243,8 @@ internal fun DrawerScreen(
             DrawerSearchField(
                 query = query,
                 onQueryChange = onQueryChange,
-                onSearch = launchUniqueSearchMatch
+                onSearch = launchUniqueSearchMatch,
+                autoFocus = preferences.drawerAutoFocus
             )
         }
     }
@@ -249,9 +254,16 @@ internal fun DrawerScreen(
 private fun DrawerSearchField(
     query: String,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    autoFocus: Boolean
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(autoFocus) {
+        if (autoFocus) {
+            focusRequester.requestFocus()
+        }
+    }
     val searchLabel = stringResource(R.string.drawer_search_label)
     TextField(
         value = query,
@@ -276,6 +288,7 @@ private fun DrawerSearchField(
         }),
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .focusRequester(focusRequester)
             .semantics { contentDescription = searchLabel },
         colors = TextFieldDefaults.colors(
             focusedTextColor = Foreground,

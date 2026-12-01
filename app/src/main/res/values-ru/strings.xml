@@ -98,4 +98,14 @@
     <string name="adaptive_orbit_hint">Свободные места подбираются по недавним и частым запускам в MONOLITH. Закреплённые остаются в своём порядке.</string>
     <string name="smart_drawer_search_toggle">Умный поиск приложений</string>
     <string name="smart_drawer_search_hint">Поиск по словам, первым буквам, транслитерации и русской/английской раскладке.</string>
+    <string name="settings_section_interaction">Взаимодействие</string>
+    <string name="orbit_haptics_toggle">Виброотклик Orbit</string>
+    <string name="drawer_auto_focus_toggle">Фокус на поиске при открытии меню</string>
+    <string name="home_swipe_gestures_toggle">Жесты главного экрана</string>
+    <string name="drawer_swipe_dismiss_toggle">Закрывать меню свайпом заголовка вниз</string>
+    <string name="launcher_motion_title">Скорость анимаций лаунчера</string>
+    <string name="launcher_motion_normal">Обычно</string>
+    <string name="launcher_motion_fast">Быстро</string>
+    <string name="launcher_motion_off">Выкл.</string>
+    <string name="launcher_motion_hint">Для главного экрана и Orbit. Системное отключение анимаций имеет приоритет.</string>
 </resources>

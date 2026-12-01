@@ -60,6 +60,26 @@ class DrawerSearchPositionStoreTest {
     }
 
     @Test
+    fun interactionPreferencesKeepLegacyDefaultsAndPersistAllChoices() {
+        val context = RuntimeEnvironment.getApplication()
+        val raw = context.getSharedPreferences("monolith_settings", Context.MODE_PRIVATE)
+        raw.edit().clear().putInt("drawer_columns", 5).putString("app_icon_style", "INK").commit()
+        val store = LauncherSettingsStore(context)
+        val before = store.read()
+        assertTrue(before.homeSwipeGestures)
+        assertTrue(before.drawerSwipeDismiss)
+        assertFalse(before.orbitHaptics)
+        assertFalse(before.drawerAutoFocus)
+        assertEquals(LauncherMotion.NORMAL, before.motion)
+        val changed = before.copy(homeSwipeGestures = false, drawerSwipeDismiss = false,
+            orbitHaptics = true, drawerAutoFocus = true, motion = LauncherMotion.FAST)
+        store.write(changed)
+        assertEquals(changed, LauncherSettingsStore(context).read())
+        raw.edit().putString("launcher_motion", "unknown").commit()
+        assertEquals(changed.copy(motion = LauncherMotion.NORMAL), store.read())
+    }
+
+    @Test
     fun disabledDrawerSearchRemainsDisabledWithBottomPositionSaved() {
         val context = RuntimeEnvironment.getApplication()
         val raw = context.getSharedPreferences("monolith_settings", Context.MODE_PRIVATE)
