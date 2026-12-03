@@ -1,6 +1,6 @@
 # MONOLITH roadmap
 
-Updated 2026-11-30. **Latest published signed candidate:** [v0.25.1-beta.561](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.561) (2026-11-30; source `bd37299`). [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46506304120) passed tests, permanent-certificate verification and publication. GitHub reports APK SHA-256 `330ee4c5b95041f7296311922bf81d1980161ea5adba68bce5e9a8ee1e08e154`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
+Updated 2026-12-03. **Latest published signed candidate:** [v0.25.1-beta.611](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.611), source `37e1a6e`. [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354) verified permanent signing and publication. GitHub reports APK SHA-256 `b0f1ee3a8bddce33f4f4c2d167d8b7bd219306bd8475f425014d75d623d01d18`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
 
 ## Current implementation plan
 
@@ -165,3 +165,7 @@ See [single-patch plan](PLAN_INTERACTION_CONTROLS.md). Owner deferred visual red
 ## 2026-12-01 — functional batch completion and stabilization
 
 Seven functional batches #85, #86, #87, #88, #89, #91 and #93 are merged with successful PR CI. [Combined beta verification](QA_INTELLIGENCE_BETA.md) records remaining release/device gates. Premium redesign remains deferred by the owner. Do not equate merged source or a debug APK with a published signed release or measured hardware performance.
+
+## Reliability & Performance (audit #96)
+
+A Reliability #97, B Performance #98 and C Adaptive Search 2.0 #99 merged with passing PR CI. D Architecture: review actual 12 Lint findings, address three code/resource findings, isolate shortcut effects, retain SDK and dependencies until a dedicated compatibility upgrade. See [audit](AUDIT_RELIABILITY_ARCHITECTURE.md). E release requires exact-head and main CI, permanent-signed workflow and separate physical acceptance. Premium redesign remains deferred.

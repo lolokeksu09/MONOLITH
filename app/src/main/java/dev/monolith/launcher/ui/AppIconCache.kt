@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import dev.monolith.launcher.data.AppIconStyle
 import dev.monolith.launcher.data.LaunchableApp
@@ -261,7 +262,7 @@ private fun renderInk(drawable: Drawable, sizePx: Int): Bitmap {
 }
 
 private fun renderDrawable(drawable: Drawable, sizePx: Int, paint: Paint): Bitmap {
-    val result = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val result = createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(result)
     drawable.setBounds(0, 0, sizePx, sizePx)
     val layer = canvas.saveLayer(0f, 0f, sizePx.toFloat(), sizePx.toFloat(), paint)

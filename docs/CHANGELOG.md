@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased — Intelligence and performance beta candidate
+## Unreleased — Reliability & Performance
 
-All seven functional batches below have merged and passed their respective PR checks. A new permanently signed APK has not been published as of this preparation.
+- [#97](https://github.com/lolokeksu09/MONOLITH/pull/97): shortcut freshness, session boundaries, Cyrillic search, large hidden lists; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46647079042).
+- [#98](https://github.com/lolokeksu09/MONOLITH/pull/98): stable drawer projection and process memory pressure; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46679768420).
+- [#99](https://github.com/lolokeksu09/MONOLITH/pull/99): opt-in repeated smart-search selection scoring; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46682291206).
+- Architecture candidate: separate action-sheet shortcut effect from root UI; quantity resources RU/EN, explicit backup exclusions and equivalent bitmap KTX allocation. Candidate CI pending.
+
+## v0.25.1-beta.611 — Intelligence and performance (2026-12-01)
+
+All seven functional batches below and stabilization #95 are published in [beta.611](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.611), source `37e1a6e`, [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354). Permanent certificate verification and publication passed. Device acceptance remains open.
 
 | PR | Scope | Passing CI |
 | --- | --- | --- |
@@ -14,7 +21,7 @@ All seven functional batches below have merged and passed their respective PR ch
 | #91 | Resume scan reuse, deferred drawer projection, lazy shortcut service | [46633950905](https://github.com/lolokeksu09/MONOLITH/actions/runs/46633950905) |
 | #93 | Keyed Orbit slots, drag preview isolation, lifecycle clock and bitmap identity | [46635317556](https://github.com/lolokeksu09/MONOLITH/actions/runs/46635317556) |
 
-Stabilization candidate: dismiss obsolete app-action sheets on hidden/removal changes; rebind metadata to current catalog. Combined preference/history and shortcut UI regressions. Final CI, permanent-signed publication and physical acceptance are separate gates.
+Stabilization #95: dismiss obsolete app-action sheets on hidden/removal changes; rebind metadata to current catalog. Combined preference/history and shortcut UI regressions. [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46636638756) and release CI passed; physical acceptance remains open.
 
 ## v0.25.1-beta.582 — Motorola-inspired independent features (2026-12-01)
 
