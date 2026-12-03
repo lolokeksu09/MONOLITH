@@ -1,5 +1,7 @@
 # MONOLITH engineering rules
 
+Start with [REPO_MAP.md](REPO_MAP.md) to locate the relevant implementation and tests.
+
 - Production identity is `dev.monolith.launcher`; maintain the existing signing certificate and GitHub Actions Secrets. Never commit keys or replace the keystore.
 - 0.12+ has one desktop: `ReferenceHome`. Do not reintroduce Classic HOME, the legacy Dock or old widget/backup UI unless the user explicitly requests it.
 - Keep compatibility with the existing drawer settings, hidden app IDs and launch statistics. Do not erase legacy SharedPreferences, or silently migrate/delete user data.
