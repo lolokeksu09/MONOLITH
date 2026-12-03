@@ -1,6 +1,6 @@
 # MONOLITH 0.25.1 beta — Reliability, Performance & Adaptive Search 2.0
 
-This file describes the next signed beta when published by the main release workflow. The previous published baseline is [v0.25.1-beta.611](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.611), source `37e1a6e`, [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354). GitHub reports baseline APK SHA-256 `b0f1ee3a8bddce33f4f4c2d167d8b7bd219306bd8475f425014d75d623d01d18`, not the digest of the new candidate.
+[v0.25.1-beta.624](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.624) was published on 3 December 2026 from `33dd889`. The [release workflow](https://github.com/lolokeksu09/MONOLITH/actions/runs/47055124504) verified the production signer. GitHub lists APK SHA-256 `5112f9016f27c24e3c768937fe5e99df3fa9eca8923ef48c41cdc7d0bc6b45a1`.
 
 ## Changes since beta.611
 
@@ -14,4 +14,4 @@ This file describes the next signed beta when published by the main release work
 
 Production ID `dev.monolith.launcher`, original native app artwork, legacy preference keys, permanent certificate and existing HOME recovery are retained. No new dependencies, permissions, premium redesign or privileged platform integration. SDK and library update notices remain for a separately tested compatibility upgrade; no Lint suppressions.
 
-Merged batches #97–#99 passed their PR checks. See [changelog](CHANGELOG.md), [audit #96](https://github.com/lolokeksu09/MONOLITH/issues/96), and [architecture audit](AUDIT_RELIABILITY_ARCHITECTURE.md). Final release workflow must pass tests, Lint, native icon guard, Preview identity and permanent signer verification before publishing. Actual physical acceptance and measured CPU/RAM/frame timing remain open. Install over existing signed MONOLITH without uninstalling; keep stock launcher available.
+Merged batches #97–#99 passed their PR checks. See [changelog](CHANGELOG.md), [audit #96](https://github.com/lolokeksu09/MONOLITH/issues/96), and [architecture audit](AUDIT_RELIABILITY_ARCHITECTURE.md). The [release run](https://github.com/lolokeksu09/MONOLITH/actions/runs/47055124504) passed on `33dd889`. Actual physical acceptance and measured CPU/RAM/frame timing remain open. Install over existing signed MONOLITH without uninstalling; keep stock launcher available.

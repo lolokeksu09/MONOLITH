@@ -1,6 +1,6 @@
 # MONOLITH roadmap
 
-Updated 2026-12-03. **Latest published signed candidate:** [v0.25.1-beta.611](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.611), source `37e1a6e`. [Release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354) verified permanent signing and publication. GitHub reports APK SHA-256 `b0f1ee3a8bddce33f4f4c2d167d8b7bd219306bd8475f425014d75d623d01d18`; artifact bytes have not been independently checked. Physical acceptance remains open. Current Gradle version: `0.25.1-beta`.
+Updated 2026-12-03. [v0.25.1-beta.624](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.624) includes batches A–D of [audit #96](https://github.com/lolokeksu09/MONOLITH/issues/96). See the [release record](RELEASE_NOTES_0.25.1.md) and [open device checks](DEVICE_ACCEPTANCE.md).
 
 ## Current implementation plan
 
