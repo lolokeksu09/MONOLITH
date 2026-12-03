@@ -49,7 +49,8 @@ fun MonolithScreen(
     onClearLaunchHistory: () -> Unit,
     loadAppShortcuts: suspend (LaunchableApp) -> List<AppTaskShortcut> = { emptyList() },
     onLaunchShortcut: (LaunchableApp, AppTaskShortcut) -> Unit = { _, _ -> },
-    intelligenceEvents: List<LaunchEvent> = emptyList()
+    intelligenceEvents: List<LaunchEvent> = emptyList(),
+    onSearchLaunch: (LaunchableApp) -> Unit = onLaunch
 ) {
     val navigation = rememberSaveable(saver = LauncherNavigation.saver) { LauncherNavigation() }
     var debouncedQuery by rememberSaveable { mutableStateOf("") }
@@ -144,7 +145,11 @@ fun MonolithScreen(
                     onPreferencesChange = onPreferencesChange,
                     launchAndReturnHome = launchAndReturnHome,
                     onAppActions = navigation::showAppActions,
-                    launchStats = launchStats
+                    launchStats = launchStats,
+                    onSearchLaunch = { app ->
+                        navigation.returnHome()
+                        onSearchLaunch(app)
+                    }
                 )
                 Screen.SETTINGS -> LauncherSettingsScreen(
                     preferences, hiddenApps, isDefaultHome, onPreferencesChange,

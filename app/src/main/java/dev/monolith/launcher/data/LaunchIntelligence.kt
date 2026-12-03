@@ -7,7 +7,8 @@ import java.time.ZoneId
 data class LaunchEvent(
     val appId: String, val atMillis: Long, val timeSlot: Int,
     val shortcutId: String? = null,
-    val endsSession: Boolean = false
+    val endsSession: Boolean = false,
+    val fromSearch: Boolean = false
 )
 
 internal const val MAX_INTELLIGENCE_EVENTS = 128
@@ -24,9 +25,11 @@ internal fun retainLaunchEvents(events: List<LaunchEvent>, now: Long): List<Laun
     }.sortedBy { it.atMillis }.takeLast(MAX_INTELLIGENCE_EVENTS)
 
 internal fun appendLaunchEvent(events: List<LaunchEvent>, appId: String, now: Long,
-    zone: ZoneId = ZoneId.systemDefault(), shortcutId: String? = null): List<LaunchEvent> =
+    zone: ZoneId = ZoneId.systemDefault(), shortcutId: String? = null,
+    fromSearch: Boolean = false): List<LaunchEvent> =
     retainLaunchEvents(events + LaunchEvent(appId, now, localTimeSlot(now, zone),
-        shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 }), now)
+        shortcutId?.takeIf { it.isNotBlank() && it.length <= 1024 },
+        fromSearch = fromSearch && shortcutId == null), now)
 
 /** Mark only the preceding visible event; do not record a hidden app ID,
  * shortcut ID, or timestamp. Persist the boundary across process recreation.

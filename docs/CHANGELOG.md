@@ -334,3 +334,7 @@ Refresh open shortcut sheets on resumed lifecycle and package revision; mark pri
 ## Unreleased — Performance (audit #96, batch B)
 
 Separate drawer projection statistics from recent navigation; alphabetical and installation sorts retain the current result/scroll across launch-stat-only updates. Process-wide Android trim callbacks reduce retained icon budgets without raising a lower budget on Activity stop; foreground memory checks retain existing recovery policy. Cap per-package invalidation metadata at 512 unique packages per epoch, with a safe global invalidation on overflow. New regression tests; no measured CPU/RAM/frame improvement claimed.
+
+## Unreleased — Adaptive Search 2.0 (audit #96, batch C)
+
+Distinguish successful settled smart-search launches from ordinary launches and shortcuts in the existing opt-in bounded event store. Repeated search selections add a bounded score only within existing relevance tiers. No query text or hashes are stored. Disabled Intelligence, hidden apps and failed launches cannot teach search selections; legacy events remain readable. Search-specific scoring does not change Orbit or quick actions. Final CI and physical acceptance pending.

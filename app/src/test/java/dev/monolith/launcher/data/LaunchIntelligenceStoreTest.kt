@@ -23,8 +23,9 @@ class LaunchIntelligenceStoreTest {
         val old = LaunchEvent("pkg/Main", now - 1, 1)
         assertEquals(listOf(old), store.read(now))
         val action = LaunchEvent("pkg/Main", now, 1, "compose", endsSession = true)
-        store.write(listOf(old, action))
-        assertEquals(listOf(old, action), LaunchIntelligenceStore(context).read(now))
+        val search = LaunchEvent("pkg/Search", now, 1, fromSearch = true)
+        store.write(listOf(old, action, search))
+        assertEquals(listOf(old, action, search), LaunchIntelligenceStore(context).read(now))
         store.write(emptyList())
         assertFalse(history.contains("events"))
     }

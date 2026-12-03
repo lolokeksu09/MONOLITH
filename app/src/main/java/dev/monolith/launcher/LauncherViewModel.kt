@@ -77,9 +77,9 @@ internal class LauncherViewModel(
     // State mutations and revision increments are confined to the main thread.
     private var statsRevision = 0L
 
-    fun launchApp(app: LaunchableApp): Boolean {
+    fun launchApp(app: LaunchableApp, fromSearch: Boolean = false): Boolean {
         val next = repository.launchApp(app) ?: return false
-        recordSuccessfulLaunch(app, next)
+        recordSuccessfulLaunch(app, next, fromSearch = fromSearch)
         return true
     }
 
@@ -94,14 +94,16 @@ internal class LauncherViewModel(
     }
 
     private fun recordSuccessfulLaunch(app: LaunchableApp, next: LaunchStats,
-        shortcutId: String? = null) {
+        shortcutId: String? = null, fromSearch: Boolean = false) {
         statsRevision++
         val current = _state.value
         val events = if (current.preferences.launchIntelligence) {
             val now = System.currentTimeMillis()
             val nextEvents = if (app.id in current.hiddenApps)
                 breakLaunchSession(current.intelligenceEvents, now)
-            else appendLaunchEvent(current.intelligenceEvents, app.id, now, shortcutId = shortcutId)
+            else appendLaunchEvent(current.intelligenceEvents, app.id, now, shortcutId = shortcutId,
+                fromSearch = fromSearch && current.preferences.showDrawerSearch &&
+                    current.preferences.smartDrawerSearch)
             if (nextEvents != current.intelligenceEvents) repository.writeIntelligence(nextEvents)
             nextEvents
         } else current.intelligenceEvents

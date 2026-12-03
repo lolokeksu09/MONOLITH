@@ -55,12 +55,8 @@ class MainActivity : ComponentActivity() {
                 isDefaultHome = isDefaultHome,
                 onRetry = model::refreshApps,
                 onMakeDefaultHome = ::requestDefaultHome,
-                onLaunch = { app ->
-                    if (!model.launchApp(app)) {
-                        Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-                        model.refreshApps()
-                    }
-                },
+                onLaunch = { app -> launchApp(app, fromSearch = false) },
+                onSearchLaunch = { app -> launchApp(app, fromSearch = true) },
                 onAppInfo = ::openAppInfo,
                 loadAppShortcuts = model::loadAppShortcuts,
                 onLaunchShortcut = { app, shortcut ->
@@ -85,6 +81,13 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             homeRequestGeneration++
+        }
+    }
+
+    private fun launchApp(app: LaunchableApp, fromSearch: Boolean) {
+        if (!model.launchApp(app, fromSearch)) {
+            Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            model.refreshApps()
         }
     }
 

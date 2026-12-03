@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import dev.monolith.launcher.data.LaunchEvent
 import dev.monolith.launcher.data.launchIntelligenceScores
+import dev.monolith.launcher.data.adaptiveSearchScores
 import kotlinx.coroutines.delay
 import dev.monolith.launcher.data.AppSort
 import dev.monolith.launcher.data.DrawerProjectionRequest
@@ -105,8 +106,14 @@ internal fun rememberLauncherContent(
             launchIntelligenceScores(intelligenceEvents, System.currentTimeMillis(), hiddenApps)
         else emptyMap()
     }
-    val searchScores = if (preferences.smartDrawerSearch && preferences.showDrawerSearch &&
-        debouncedQuery.isNotBlank()) intelligenceScores else emptyMap()
+    val searchScores = remember(preferences.launchIntelligence, preferences.smartDrawerSearch,
+        preferences.showDrawerSearch, debouncedQuery.isNotBlank(), intelligenceEvents,
+        hiddenApps, intelligenceScores, now) {
+        if (preferences.launchIntelligence && preferences.smartDrawerSearch &&
+            preferences.showDrawerSearch && debouncedQuery.isNotBlank())
+            adaptiveSearchScores(intelligenceScores, intelligenceEvents, System.currentTimeMillis(), hiddenApps)
+        else emptyMap()
+    }
     val projectionStats = drawerSortStats(preferences.appSort, launchStats)
     val drawerRequest = remember(
         apps, hiddenApps, debouncedQuery, preferences.showDrawerSearch,

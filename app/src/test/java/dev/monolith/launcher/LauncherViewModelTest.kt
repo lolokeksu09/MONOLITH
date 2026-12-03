@@ -168,6 +168,40 @@ class LauncherViewModelTest {
     }
 
     @Test
+    fun searchProvenanceRequiresSuccessfulOptInSmartSearchAndVisibleApp() {
+        val repository = FakeLauncherRepository()
+        val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)
+        val enabled = LauncherPreferences(launchIntelligence = true, smartDrawerSearch = true)
+        assertTrue(model.launchApp(app, fromSearch = true))
+        assertTrue(repository.learned.isEmpty())
+        model.setPreferences(enabled)
+        repository.allowLaunch = false
+        assertFalse(model.launchApp(app, fromSearch = true))
+        assertTrue(repository.learned.isEmpty())
+        repository.allowLaunch = true
+        assertTrue(model.launchApp(app))
+        assertTrue(model.launchApp(app, fromSearch = true))
+        assertTrue(model.launchShortcut(app, "compose"))
+        model.setPreferences(enabled.copy(smartDrawerSearch = false))
+        assertTrue(model.launchApp(app, fromSearch = true))
+        model.setPreferences(enabled.copy(showDrawerSearch = false))
+        assertTrue(model.launchApp(app, fromSearch = true))
+        model.setPreferences(enabled)
+        model.hide(app)
+        assertTrue(model.launchApp(app, fromSearch = true))
+        assertEquals(listOf(false, true, false, false, false),
+            repository.learned.map { it.fromSearch })
+        assertTrue(repository.learned.last().endsSession)
+        model.setPreferences(LauncherPreferences())
+        assertTrue(repository.learned.isEmpty())
+        model.unhide(app)
+        model.setPreferences(enabled)
+        assertTrue(model.launchApp(app, fromSearch = true))
+        model.clearLaunchHistory()
+        assertTrue(repository.learned.isEmpty())
+    }
+
+    @Test
     fun intelligenceLearnsOnlySuccessfulShortcutActionsAndClearsWithHistory() {
         val repository = FakeLauncherRepository()
         val model = LauncherViewModel(RuntimeEnvironment.getApplication(), repository)

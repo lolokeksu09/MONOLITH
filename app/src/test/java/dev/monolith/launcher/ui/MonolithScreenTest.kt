@@ -80,7 +80,8 @@ class MonolithScreenTest {
         appsProvider: () -> List<LaunchableApp> = { apps },
         hiddenAppsProvider: () -> Set<String> = { hiddenApps },
         intelligenceEvents: List<LaunchEvent> = emptyList(),
-        launchStatsProvider: () -> Map<String, LaunchStats> = { launchStats }
+        launchStatsProvider: () -> Map<String, LaunchStats> = { launchStats },
+        onSearchLaunch: (LaunchableApp) -> Unit = onLaunch
     ) {
         composeRule.setContent {
             MonolithScreen(
@@ -104,7 +105,8 @@ class MonolithScreenTest {
                 onClearLaunchHistory = onClearLaunchHistory,
                 loadAppShortcuts = loadAppShortcuts,
                 onLaunchShortcut = onLaunchShortcut,
-                intelligenceEvents = intelligenceEvents
+                intelligenceEvents = intelligenceEvents,
+                onSearchLaunch = onSearchLaunch
             )
         }
     }
@@ -853,6 +855,34 @@ class MonolithScreenTest {
         // Quick access is omitted on genuinely short HOME layouts.
         // Navigation and the central Orbit trigger must remain usable.
         composeRule.onNodeWithText("OPEN ORBIT").assertExists()
+    }
+
+    @Test
+    fun searchTileAndLiteralImeUseSearchProvenanceButUnfilteredTileDoesNot() {
+        val ordinary = mutableListOf<LaunchableApp>()
+        val search = mutableListOf<LaunchableApp>()
+        currentPreferences.value = LauncherPreferences(smartDrawerSearch = true,
+            launchIntelligence = true)
+        launchMonolith(onLaunch = { ordinary += it }, onSearchLaunch = { search += it })
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNodeWithText("Alpha").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Bet")
+        composeRule.waitUntil(5_000) {
+            runCatching { composeRule.onNodeWithText("Beta").assertIsDisplayed() }.isSuccess
+        }
+        composeRule.onNodeWithText("Beta").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("ALL APPS ↑").performClick()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Alp")
+        composeRule.waitUntil(5_000) {
+            runCatching { composeRule.onNodeWithText("Alpha").assertIsDisplayed() }.isSuccess
+        }
+        composeRule.onNode(hasSetTextAction()).performImeAction()
+        composeRule.waitForIdle()
+        assertEquals(listOf(appAlpha), ordinary)
+        assertEquals(listOf(appBeta, appAlpha), search)
     }
 
     @Test
