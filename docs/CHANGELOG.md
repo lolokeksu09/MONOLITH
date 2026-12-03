@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased — Reliability & Performance
+## v0.25.1-beta.624 — Reliability & Performance (2026-12-03)
+
+[Release and verification](RELEASE_NOTES_0.25.1.md)
 
 - [#97](https://github.com/lolokeksu09/MONOLITH/pull/97): shortcut freshness, session boundaries, Cyrillic search, large hidden lists; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46647079042).
 - [#98](https://github.com/lolokeksu09/MONOLITH/pull/98): stable drawer projection and process memory pressure; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46679768420).
 - [#99](https://github.com/lolokeksu09/MONOLITH/pull/99): opt-in repeated smart-search selection scoring; [CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46682291206).
-- Architecture candidate: separate action-sheet shortcut effect from root UI; quantity resources RU/EN, explicit backup exclusions and equivalent bitmap KTX allocation. Candidate CI pending.
+- [#100](https://github.com/lolokeksu09/MONOLITH/pull/100) isolated shortcut handling, corrected RU/EN plurals and backup rules, and updated bitmap allocation.
 
 ## v0.25.1-beta.611 — Intelligence and performance (2026-12-01)
 
@@ -334,14 +336,14 @@ Stabilization #95: dismiss obsolete app-action sheets on hidden/removal changes;
 ## 0.1.0-alpha
 - First native Compose HOME launcher.
 
-## Unreleased — Reliability (audit #96, batch A)
+## beta.624 — Reliability (audit #96, batch A)
 
-Refresh open shortcut sheets on resumed lifecycle and package revision; mark privacy-preserving session boundaries without recording hidden action identities; keep Cyrillic й distinct from и while retaining ё/е and Latin accent tolerance; read all valid stored hidden IDs, including legacy lists beyond 2048. Candidate CI and physical checks pending.
+Refresh open shortcut sheets on resumed lifecycle and package revision; mark privacy-preserving session boundaries without recording hidden action identities; keep Cyrillic й distinct from и while retaining ё/е and Latin accent tolerance; read all valid stored hidden IDs, including legacy lists beyond 2048. Physical checks remain open for beta.624.
 
-## Unreleased — Performance (audit #96, batch B)
+## beta.624 — Performance (audit #96, batch B)
 
 Separate drawer projection statistics from recent navigation; alphabetical and installation sorts retain the current result/scroll across launch-stat-only updates. Process-wide Android trim callbacks reduce retained icon budgets without raising a lower budget on Activity stop; foreground memory checks retain existing recovery policy. Cap per-package invalidation metadata at 512 unique packages per epoch, with a safe global invalidation on overflow. New regression tests; no measured CPU/RAM/frame improvement claimed.
 
-## Unreleased — Adaptive Search 2.0 (audit #96, batch C)
+## beta.624 — Adaptive Search 2.0 (audit #96, batch C)
 
-Distinguish successful settled smart-search launches from ordinary launches and shortcuts in the existing opt-in bounded event store. Repeated search selections add a bounded score only within existing relevance tiers. No query text or hashes are stored. Disabled Intelligence, hidden apps and failed launches cannot teach search selections; legacy events remain readable. Search-specific scoring does not change Orbit or quick actions. Final CI and physical acceptance pending.
+Distinguish successful settled smart-search launches from ordinary launches and shortcuts in the existing opt-in bounded event store. Repeated search selections add a bounded score only within existing relevance tiers. No query text or hashes are stored. Disabled Intelligence, hidden apps and failed launches cannot teach search selections; legacy events remain readable. Search-specific scoring does not change Orbit or quick actions. Physical acceptance remains open for beta.624.
