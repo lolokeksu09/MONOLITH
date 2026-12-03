@@ -55,6 +55,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
@@ -197,7 +198,7 @@ internal fun DrawerScreen(
         ) {
             Text(
                 if (visibleApps == null) stringResource(R.string.drawer_updating)
-                else stringResource(R.string.apps_count, visibleApps.size),
+                else pluralStringResource(R.plurals.apps_count, visibleApps.size, visibleApps.size),
                 modifier = Modifier.weight(1f).padding(end = 8.dp),
                 color = Muted, fontSize = 12.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis

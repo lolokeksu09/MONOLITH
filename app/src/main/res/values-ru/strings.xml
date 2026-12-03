@@ -4,7 +4,12 @@
     <string name="app_actions">Действия с приложением</string>
     <string name="app_info">О приложении в системе</string>
     <string name="app_info_unavailable">Настройки приложения недоступны</string>
-    <string name="apps_count">Приложений: %1$d</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
     <string name="appearance_title">Вид иконок приложений</string>
     <string name="appearance_hint">Original — исходные; Mono — серые; INK — системные или исходные.</string>
     <string name="back_home">На главный экран</string>

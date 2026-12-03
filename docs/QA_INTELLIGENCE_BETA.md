@@ -1,6 +1,6 @@
 # Combined Intelligence beta verification (2026-12-01)
 
-Base `400b81913ccea604ffda08659aa1e39842371bf3` includes seven merged functional batches. Latest published production-signed baseline is beta.582; no new signed release or device pass is claimed here.
+Historical base `400b81913ccea604ffda08659aa1e39842371bf3` includes seven merged functional batches. Stabilization #95 was included in published beta.611 (source `37e1a6e`). Physical device acceptance remains open.
 
 | Scope | Existing automated evidence |
 | --- | --- |
@@ -12,12 +12,12 @@ Base `400b81913ccea604ffda08659aa1e39842371bf3` includes seven merged functional
 | Catalog recovery and startup work policy | #91 — 46633950905 |
 | Orbit reorder/animation, native icons and cache | #93 — 46635317556 |
 
-Stabilization checks: final candidate CI is required; new regression tests cover current action-sheet target, recommended action visibility when Intelligence is on/off and combined settings/history recreation. These are source/test checks until the exact candidate CI completes.
+Stabilization checks: #95 [PR CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46636638756), [main CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46638437184), and [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354) passed. This is automated evidence, not physical validation.
 
 ## Release gate
 
-- [ ] Exact candidate PR CI, review, merge, main CI.
-- [ ] Dispatch existing android.yml on main; verify permanently signed job actually executed, certificate pin, release target and APK digest. No bypass of release trigger.
+- [x] Exact beta.611 candidate PR CI, review, merge, main CI.
+- [x] Existing android.yml release workflow ran on main, permanent signer verification and publication passed; GitHub reported APK digest. Artifact bytes not independently checked.
 - [ ] Install over beta.582, retain favorites, hidden apps, all existing preferences, HOME role; keep stock launcher available.
 
 ## Physical checks — NOT RUN

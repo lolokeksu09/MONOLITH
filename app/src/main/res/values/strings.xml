@@ -4,7 +4,10 @@
     <string name="app_actions">Application actions</string>
     <string name="app_info">Application info</string>
     <string name="app_info_unavailable">Application settings are unavailable</string>
-    <string name="apps_count">%1$d applications</string>
+    <plurals name="apps_count">
+        <item quantity="one">%1$d application</item>
+        <item quantity="other">%1$d applications</item>
+    </plurals>
     <string name="appearance_title">Application icon appearance</string>
     <string name="appearance_hint">Original: app artwork. Mono: grayscale. INK: system monochrome, or original.</string>
     <string name="back_home">Back home</string>

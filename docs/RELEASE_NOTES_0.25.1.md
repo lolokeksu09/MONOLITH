@@ -1,25 +1,17 @@
-# MONOLITH 0.25.1 beta — Intelligence, interaction and performance
+# MONOLITH 0.25.1 beta — Reliability, Performance & Adaptive Search 2.0
 
-This describes the next signed beta build when published by the main release workflow. The previously published beta is [v0.25.1-beta.582](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.582) (source `11a8e2e`, [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46621932518)). Its APK digest reported by GitHub is `ecdb26e554cb0fd587c31ca7c1e5e9e6d31aef0857accbe73b891afce477a691`. This is not a digest of the new candidate.
+This file describes the next signed beta when published by the main release workflow. The previous published baseline is [v0.25.1-beta.611](https://github.com/lolokeksu09/MONOLITH/releases/tag/v0.25.1-beta.611), source `37e1a6e`, [release CI](https://github.com/lolokeksu09/MONOLITH/actions/runs/46643889354). GitHub reports baseline APK SHA-256 `b0f1ee3a8bddce33f4f4c2d167d8b7bd219306bd8475f425014d75d623d01d18`, not the digest of the new candidate.
 
-## Changes since beta.582
+## Changes since beta.611
 
-- Interaction: optional Orbit haptics, drawer auto-focus, independent HOME/header swipe switches, normal/fast/off motion.
-- Search: reuse prepared normalized label/package fields; preserve literal result relevance and explicit action for alias-only matches.
-- Memory: adaptive retained icon LRU of 8/4/2 MiB; speculative warming stops under reduced budget. No claim about total process RAM.
-- MONOLITH Intelligence: opt-in local time and sequence predictions, pinned-first Orbit and search personalization within relevance tiers. At most 128 learned events in a 30-day scoring window; clear on disable or clear history.
-- Quick drawer navigation: jump by letter in alphabetical sorts, reopen last visible app; warm up to six icon candidates including up to three predictions. No app process prelaunch.
-- Smart Shortcuts: rank currently available Android app-published actions by repeated local use, time and recency; at most four displayed actions. No invented or automatic actions.
-- Startup: reuse ready/in-flight catalog on pause-only resume, retain recovery on STOPPED/cold start/role changes; defer speculative HOME projection and resolve shortcut service lazily.
-- Frames: keyed Orbit icon slots, drag-preview restart scope, exact bitmap-cache hits, identity-safe icon results and RESUMED-only clock updates.
-- Stabilization: dismiss the app-action sheet when its target is hidden or no longer installed; use current app metadata.
+- Reliability: refresh app-published shortcuts on resumed lifecycle and package revision. Preserve preceding visible-event session boundaries without storing a hidden app's identity, action ID or launch timestamp. Distinguish Cyrillic й from и; preserve accent and keyboard-layout tolerance. Read valid hidden IDs even beyond the former 2048-entry read limit.
+- Performance: reuse current alphabetical/installation drawer result on usage-only changes, keep latest-app navigation current. Respond to process memory trim signals; background reductions never enlarge a reduced cache. Bound package-generation metadata at 512 distinct changed packages per epoch, with a safe full invalidation on overflow.
+- Adaptive Search 2.0: when both smart search and Intelligence are enabled, learn repeated successful search-result selections in the same bounded local history (128 events, 30 days). Two selections required, +2 per selection capped at +12; existing relevance tiers remain authoritative. No search text or hash, no change to unfiltered sort, Orbit or shortcut ranking. Disable Intelligence or clear history to remove learned events.
+- Architecture: isolate shortcut refresh/ranking in its own composition scope; correctly pluralize application count in Russian and English; equivalent bitmap allocation via Core KTX.
+- Privacy: explicitly exclude launcher files/preferences from Android system backup and device-transfer rules, preserving the existing no-backup policy. Some OEM transfers previously ignored allowBackup=false; this tightens the intended policy. Normal same-package signed install-over retains local data. No user-data deletion or migration.
 
-## Compatibility and controls
+## Compatibility and gates
 
-Production ID `dev.monolith.launcher`, existing signing certificate and all legacy preference keys are preserved. No new permissions or network access; no premium redesign, changes to native icons or replacement of Android HOME/Recents mechanisms. New optional behaviors can be configured in Settings. Intelligence is disabled by default; enabling it learns only successful actions launched through MONOLITH. Disabling it removes learned events but retains aggregate launch statistics.
+Production ID `dev.monolith.launcher`, original native app artwork, legacy preference keys, permanent certificate and existing HOME recovery are retained. No new dependencies, permissions, premium redesign or privileged platform integration. SDK and library update notices remain for a separately tested compatibility upgrade; no Lint suppressions.
 
-## Verification
-
-The constituent patches #85–#93 passed their PR checks; see [changelog](CHANGELOG.md) for exact evidence. The signed release workflow must pass tests, Lint, native-icon guard, disposable signing and permanent certificate verification before publication. No device performance improvement or exhaustive physical acceptance is claimed. Follow [device acceptance](DEVICE_ACCEPTANCE.md) and [combined beta verification](QA_INTELLIGENCE_BETA.md).
-
-Install over the existing permanently signed production APK without uninstalling. Keep the stock launcher installed and available. Preview has a separate package ID and is not a production update. This is a beta, not 1.0 stable.
+Merged batches #97–#99 passed their PR checks. See [changelog](CHANGELOG.md), [audit #96](https://github.com/lolokeksu09/MONOLITH/issues/96), and [architecture audit](AUDIT_RELIABILITY_ARCHITECTURE.md). Final release workflow must pass tests, Lint, native icon guard, Preview identity and permanent signer verification before publishing. Actual physical acceptance and measured CPU/RAM/frame timing remain open. Install over existing signed MONOLITH without uninstalling; keep stock launcher available.
