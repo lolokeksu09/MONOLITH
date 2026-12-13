@@ -1,0 +1,16 @@
+appId: dev.monolith.launcher.preview
+name: MONOLITH offline navigation
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 78%
+    end: 50%, 18%
+    duration: 450
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 15000
+- assertVisible: ".*(App name|Search applications|Camera|Calendar|Clock|Contacts).*"
